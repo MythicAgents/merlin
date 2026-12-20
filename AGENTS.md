@@ -92,10 +92,11 @@ merlin-docker (base build image) ── feeds the agent/DLL builds
 
 ## Conventions
 
-- **Branches:** work on `dev` (or a feature branch). **Never commit to `main`.** (There are stale
-  `issue_25` and `mythic_3.3` remote branches — `mythic_3.3` is slated for deletion.)
-- **Commits:** the maintainer signs every commit with a YubiKey. **Do not run `git commit`** — stage
-  changes and propose a commit message for the maintainer to run. Do **not** add a `Co-Authored-By`
-  trailer. PR descriptions may keep the "Generated with Claude Code" line.
+- **Branches:** work on local `feature/<name>` branches from `dev`; never commit on `dev` or `main`.
+  (Stale `issue_25` and `mythic_3.3` remote branches remain; `mythic_3.3` is slated for deletion.)
+- **Commits:** agents commit verified groups with `git commit --no-gpg-sign -F <file>`, then run
+  `merlin-land --check` on final tips. The maintainer runs `merlin-land --execute` to re-sign and
+  publish. Agents never sign, push or land. Do not add a `Co-Authored-By` trailer. PR descriptions
+  may keep the "Generated with Claude Code" line.
 - Match surrounding style; keep the GPLv3 license header on new Go source files (test files in this
   repo omit it, matching the existing `*_test.go`).

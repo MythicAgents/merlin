@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- Updated the Mythic container to Go 1.27.5 and golang.org/x/net 0.65.0 to address reachable standard-library vulnerabilities and affected HTTP dependencies.
+
 ## 2.5.1 - 2026-10-12
 
 ### Changed
