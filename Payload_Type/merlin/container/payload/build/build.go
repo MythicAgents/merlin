@@ -543,13 +543,18 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 }
 
 // tlsFlags reads the payload's ja3 and parrot build parameters and returns the linker flags that compile them into the
-// Agent. An empty parameter adds nothing. When both are set, the Agent uses the JA3 string.
+// Agent. An empty parameter adds nothing. When both are set, the Agent uses the JA3 string. The Agent's parrot client
+// always starts TLS, so a parrot is refused unless the payload calls back to an https:// host.
 func tlsFlags(msg structs.PayloadBuildMessage) (string, error) {
 	var flags string
+	host := fmt.Sprint(msg.C2Profiles[0].Parameters["callback_host"])
 	for _, name := range []string{"ja3", "parrot"} {
 		value, err := msg.GetStringArg(name)
 		if err != nil {
 			return "", fmt.Errorf("there was an error getting the '%s' key from the BuildParameter's map: %s", name, err)
+		}
+		if name == "parrot" && value != "" && !strings.HasPrefix(host, "https://") {
+			return "", fmt.Errorf("the 'parrot' build parameter requires an https:// callback host but this payload uses '%s'. Clear the parrot or use https://", host)
 		}
 		if value != "" {
 			flags += fmt.Sprintf(" -X \"main.%s=%s\"", name, value)

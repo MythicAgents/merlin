@@ -3,6 +3,7 @@ package build
 import (
 	"strings"
 	"testing"
+	"time"
 
 	structs "github.com/MythicMeta/MythicContainer/agent_structs"
 )
@@ -128,5 +129,35 @@ func TestTLSBuildParametersRegistered(t *testing.T) {
 	}
 	if !offered["ja3"] || !offered["parrot"] {
 		t.Fatalf("ja3 and parrot build parameters: got %v", offered)
+	}
+}
+
+// TestBuildRefusesParrotOnPlaintextCallback verifies that Build reports a
+// parrot it cannot honor. The Agent's parrot client always starts TLS, so a
+// payload that calls back to http:// would be built but never check in.
+func TestBuildRefusesParrotOnPlaintextCallback(t *testing.T) {
+	msg := newBuildMessage(map[string]interface{}{
+		"verbose": false, "debug": false, "arch": "amd64", "buildmode": "default", "httpClient": "go",
+		"maxretry": "7", "padding": "4096", "garble": false, "ja3": "", "parrot": "HelloFirefox_Auto",
+	})
+	msg.C2Profiles[0].Parameters["callback_host"] = "http://example.com"
+
+	// Without the check, Build goes on to contact Mythic and does not return.
+	result := make(chan structs.PayloadBuildResponse, 1)
+	go func() { result <- Build(msg) }()
+	var resp structs.PayloadBuildResponse
+	select {
+	case resp = <-result:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Build accepted a parrot with a plaintext callback host")
+	}
+	if resp.Success || !strings.Contains(resp.BuildStdErr, "'parrot'") || !strings.Contains(resp.BuildStdErr, "https://") {
+		t.Fatalf("expected an error about the parrot and https://, got success=%t BuildStdErr=%q", resp.Success, resp.BuildStdErr)
+	}
+
+	// The same callback host without a parrot stays valid.
+	msg.Parameters["parrot"] = ""
+	if flags, err := tlsFlags(msg); err != nil || flags != "" {
+		t.Fatalf("plaintext callback without a parrot: flags=%q err=%v", flags, err)
 	}
 }
