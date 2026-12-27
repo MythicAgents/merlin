@@ -1,11 +1,11 @@
 {
-  "mythic_version": "3.3",
+  "mythic_version": "4.0.0",
   "agent_version": "2.5.0",
   "os": ["FreeBSD","macOS", "Linux", "OpenBSD","Solaris","Windows"],
   "c2": ["http"],
   "payload_output": ["dll", "dylib","elf","exe","macho", "shellcode","so"],
   "architectures": ["x86","x86_64", "arm","arm_64","mips", "mips64"],
-  "supported_wrappers": ["service_wrapper", "scarecrow_wrapper"],
+  "supported_wrappers": ["service_wrapper"],
   "features": {
     "mythic": ["artifacts","alerts","docker","socks"],
     "custom": ["donut", "execute assembly", "execute pe", "inline assembly","key exchange", "killdate", "mimikatz", "sRDI", "obfuscation", "shellcode execution", "shellcode injection"]

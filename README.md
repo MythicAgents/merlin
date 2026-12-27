@@ -13,11 +13,29 @@ Merlin documentation can be found at <https://merlin-c2.readthedocs.io/en/latest
 
 Mythic documentation can be found at <https://docs.mythic-c2.net/>
 
+## Mythic Versions
+
+Install the Merlin branch that matches the Mythic server. Each Mythic version refuses the container built for the other.
+
+Mythic v4 uses the `Mythic-v4.0.0` branch:
+
+```text
+sudo ./mythic-cli install github https://github.com/MythicAgents/merlin Mythic-v4.0.0
+```
+
+Mythic 3.x uses the `main` branch:
+
+```text
+sudo ./mythic-cli install github https://github.com/MythicAgents/merlin
+```
+
+This branch is for Mythic v4, which is a release candidate.
+
 ## Getting Started
 
 To get started:
 
-1. Clone the [Mythic](https://github.com/its-a-feature/Mythic/) repository
+1. Clone the `Mythic-v4.0.0` branch of the [Mythic](https://github.com/its-a-feature/Mythic/) repository
 2. Pull down the [http](https://github.com/MythicC2Profiles/http) C2 profile from the MythicC2Profiles organization
 3. Pull down the [Merlin](https://github.com/MythicAgents/merlin) agent from the MythicAgents organization
 4. Start Mythic
@@ -26,13 +44,20 @@ To get started:
 This code snippet will execute most of the getting started steps:
 ```text
 cd ~/
-git clone https://github.com/its-a-feature/Mythic
+git clone -b Mythic-v4.0.0 https://github.com/its-a-feature/Mythic
 cd Mythic/
 sudo make
-sudo ./mythic-cli install github https://github.com/MythicC2Profiles/http
-sudo ./mythic-cli install github https://github.com/MythicAgents/merlin
+sudo ./mythic-cli install github https://github.com/MythicC2Profiles/http Mythic-v4.0.0
+sudo ./mythic-cli install github https://github.com/MythicAgents/merlin Mythic-v4.0.0
 sudo ./mythic-cli start
 sudo cat .env | grep MYTHIC_ADMIN_PASSWORD
+```
+
+There is no prebuilt image for Mythic v4 yet, so Mythic builds the container during the install. If Merlin was installed on
+this server before, tell Mythic to stop using the old image first:
+
+```text
+sudo ./mythic-cli config set merlin_use_build_context true
 ```
 
 Use the following commands to run the Merlin container from the command line without using Docker:

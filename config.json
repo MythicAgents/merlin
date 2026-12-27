@@ -4,8 +4,5 @@
 	"exclude_documentation_payload": false,
 	"exclude_documentation_wrapper": true,
 	"exclude_documentation_c2": true,
-	"exclude_agent_icons": false,
-	"remote_images": {
-		"merlin": "ghcr.io/mythicagents/merlin:v2.5.1"
-	}
+	"exclude_agent_icons": false
 }

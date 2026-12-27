@@ -10,7 +10,7 @@ name: "Build, Test & Lint"
 
 on:
   push:
-    branches: [ "dev", "main" ]
+    branches: [ "dev", "main", "Mythic-v4.0.0" ]
     paths-ignore:
       - '.github/**'
       - '.gitattributes'
@@ -22,7 +22,7 @@ on:
       - 'LICENSE'
       - 'README.MD'
   pull_request:
-    branches: [ "dev", "main" ]
+    branches: [ "dev", "main", "Mythic-v4.0.0" ]
     paths-ignore:
       - '.github/**'
       - '.gitattributes'

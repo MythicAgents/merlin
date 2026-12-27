@@ -5,9 +5,17 @@ Guidance for AI coding agents working in this repo. Human contributors may find 
 ## What this is
 
 The **Merlin payload type for [Mythic](https://github.com/its-a-feature/Mythic)**. It lets operators
-build and task Merlin agents from a Mythic server. Currently targets **Mythic 3.3**
-(`agent_capabilities.json`: `mythic_version 3.3`, `agent_version 2.4.1`). Mythic v4 support is a
-planned, not-yet-started forward task.
+build and task Merlin agents from a Mythic server.
+
+The repo has **two published lines**, because Mythic 3.x and v4 each refuse the container version the
+other needs:
+
+- `dev` and `main`: Mythic 3.x, on `MythicContainer` v1.6.x.
+- `Mythic-v4.0.0`: Mythic v4, on `MythicContainer` v1.7.x. **You are reading this line's copy.**
+
+Land a fix that both lines need on `dev` first, then merge `dev` into the v4 line. The commands and build
+options must match: `commands/testdata/commands.txt` and `payload/build/testdata/payload.txt` hold the
+expected lists.
 
 This repo is **not** a Go module at its root — it holds **two** Go modules under
 [`Payload_Type/merlin/`](Payload_Type/merlin/):
@@ -59,6 +67,12 @@ started by Mythic, not run standalone during normal use.
 - `commands/template.go` is an intentional **copy-me scaffold** for authoring new commands; its
   `template()`/`templateCreateTask()` are deliberately unregistered and excluded from the `unused`
   linter in [`.golangci.yml`](.golangci.yml).
+- **Pass on the context Mythic gives each handler** (v4). It carries the operator's identity and permissions, and
+  Mythic refuses a request made with a new one. A test fails if the container calls `context.Background()`.
+- **Check `Success` on every Mythic RPC reply.** A refused request returns no Go error, and a failed one returns a nil
+  reply.
+- **`config.json` has no `remote_images` on the v4 line** until a v4 image is published. With the 3.x image listed,
+  `mythic-cli install` pulls it instead of building this branch.
 - Mythic build/task parameters are read with `msg.GetStringArg`/`GetBooleanArg` (promoted from the
   embedded `BuildParameters`) and `task.Args.GetStringArg`, each returning `(value, error)` — check
   the **error**, not a stale `ok` from a nearby map lookup.
@@ -92,7 +106,8 @@ merlin-docker (base build image) ── feeds the agent/DLL builds
 
 ## Conventions
 
-- **Branches:** work on local `feature/<name>` branches from `dev`; never commit on `dev` or `main`.
+- **Branches:** work on local `feature/<name>` branches from the line they change, `dev` or `Mythic-v4.0.0`; never
+  commit on `dev`, `main` or `Mythic-v4.0.0`. Land v4 work with `merlin-land --base Mythic-v4.0.0`.
   (Stale `issue_25` and `mythic_3.3` remote branches remain; `mythic_3.3` is slated for deletion.)
 - **Commits:** agents commit verified groups with `git commit --no-gpg-sign -F <file>`, then run
   `merlin-land --check` on final tips. The maintainer runs `merlin-land --execute` to re-sign and

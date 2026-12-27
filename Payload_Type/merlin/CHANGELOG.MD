@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 - **Requires Mythic v4.** Upgraded github.com/MythicMeta/MythicContainer v1.6.4 => v1.7.0-rc5. Mythic 3.x refuses this version of the container, and Mythic v4 refuses earlier ones.
 - Payloads tell Mythic their architecture and file format. Mythic v4 uses these, instead of a list of wrapper names, to decide which wrappers accept a payload. MIPS payloads report neither because Mythic has no value for them.
+- Mythic v4 support is published on the `Mythic-v4.0.0` branch, and Mythic 3.x support stays on `main`. The README has the install command for each.
+- Installing this branch builds the container. The prebuilt image is for Mythic 3.x.
 
 ### Fixed
 
