@@ -17,6 +17,7 @@ package commands
 
 import (
 	// Standard
+	"context"
 	"fmt"
 
 	// Mythic
@@ -58,7 +59,7 @@ func exit() structs.Command {
 }
 
 // exitCreateTask takes a Mythic Task and converts into a Merlin Job that that is encoded into JSON and subsequently sent to the Merlin Agent
-func exitCreateTasking(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
+func exitCreateTasking(_ context.Context, task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
 	resp.TaskID = task.Task.ID
 
 	job := jobs.Command{

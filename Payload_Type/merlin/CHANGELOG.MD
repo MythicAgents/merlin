@@ -6,8 +6,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Changed
+
+- **Requires Mythic v4.** Upgraded github.com/MythicMeta/MythicContainer v1.6.4 => v1.7.0-rc5. Mythic 3.x refuses this version of the container, and Mythic v4 refuses earlier ones.
+- Payloads tell Mythic their architecture and file format. Mythic v4 uses these, instead of a list of wrapper names, to decide which wrappers accept a payload. MIPS payloads report neither because Mythic has no value for them.
+
 ### Fixed
 
+- Report an error when Mythic refuses or fails to return a file for a command. The Agent was tasked with an empty file instead.
+- Keep building when Mythic does not answer a build step update. The container crashed instead.
 - Compile the payload's `parrot` build option into the Agent; Mythic offered the option but the build ignored it. If a JA3 string is also provided, the Agent uses the JA3 string. The build refuses a parrot when the callback host is not `https://`, because that payload could never check in.
 - Point the `parrot` command's help page at the parrot section of the Merlin documentation.
 

@@ -17,6 +17,7 @@ package commands
 
 import (
 	// Standard
+	"context"
 	"fmt"
 	"strconv"
 
@@ -83,7 +84,7 @@ func killProcess() structs.Command {
 }
 
 // killprocessCreateTasking takes a Mythic Task and converts into a Merlin Job that that is encoded into JSON and subsequently sent to the Merlin Agent
-func killprocessCreateTasking(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
+func killprocessCreateTasking(_ context.Context, task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
 	resp.TaskID = task.Task.ID
 
 	v, err := task.Args.GetArg("pid")

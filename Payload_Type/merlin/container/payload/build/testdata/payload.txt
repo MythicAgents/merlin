@@ -1,0 +1,14 @@
+merlin [Windows Linux macOS freebsd openbsd solaris] [http]
+option verbose Boolean required=false default=false choices=0
+option debug Boolean required=false default=false choices=0
+option arch ChooseOne required=false default=amd64 choices=6
+option maxretry String required=false default=7 choices=0
+option padding String required=false default=4096 choices=0
+option ja3 String required=false default= choices=0
+option garble Boolean required=false default=false choices=0
+option buildmode ChooseOne required=false default=default choices=3
+option httpClient ChooseOne required=false default=go choices=2
+option parrot ChooseOne required=false default= choices=39
+step Configuring
+step Compiling
+step Returning

@@ -17,6 +17,7 @@ package commands
 
 import (
 	// Standard
+	"context"
 	"encoding/base64"
 	"fmt"
 
@@ -142,12 +143,12 @@ func memfd() structs.Command {
 }
 
 // memfdCreateTask takes a Mythic Task and converts into a Merlin Job that is encoded into JSON and subsequently sent to the Merlin Agent
-func memfdCreateTask(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
+func memfdCreateTask(ctx context.Context, task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
 	pkg := "mythic/container/commands/memfd/memfdCreateTask()"
 	resp.TaskID = task.Task.ID
 
 	// Get the file as a byte array, its name, and any errors
-	data, filename, err := GetFile(task)
+	data, filename, err := GetFile(ctx, task)
 	if err != nil {
 		err = fmt.Errorf("%s: %s", pkg, err)
 		resp.Error = err.Error()

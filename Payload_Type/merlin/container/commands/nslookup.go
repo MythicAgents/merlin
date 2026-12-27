@@ -17,6 +17,7 @@ package commands
 
 import (
 	// Standard
+	"context"
 	"fmt"
 	"strings"
 
@@ -84,7 +85,7 @@ func nslookup() structs.Command {
 }
 
 // nslookupCreateTask takes a Mythic Task and converts into a Merlin Job that is encoded into JSON and subsequently sent to the Merlin Agent
-func nslookupCreateTask(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
+func nslookupCreateTask(_ context.Context, task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
 	pkg := "mythic/container/commands/nslookupg/nslookupCreateTask()"
 	resp.TaskID = task.Task.ID
 

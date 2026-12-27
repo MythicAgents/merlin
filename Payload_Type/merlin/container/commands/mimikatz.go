@@ -3,6 +3,7 @@ package commands
 import (
 	// Standard
 	"bytes"
+	"context"
 	"encoding/base64"
 	"fmt"
 	"os"
@@ -122,7 +123,7 @@ func mimikatz() structs.Command {
 	return command
 }
 
-func mimikatzCreateTask(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
+func mimikatzCreateTask(_ context.Context, task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
 	pkg := "mythic/container/commands/mimikatz/mimikatzCreateTask()"
 	resp.TaskID = task.Task.ID
 

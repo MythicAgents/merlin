@@ -17,6 +17,7 @@ package commands
 
 import (
 	// Standard
+	"context"
 	"fmt"
 
 	// Mythic
@@ -106,7 +107,7 @@ func env() structs.Command {
 }
 
 // envCreateTask task a Mythic Task and converts into a Merlin Job that is encoded into JSON and subsequently sent to the Merlin Agent
-func envCreateTask(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
+func envCreateTask(_ context.Context, task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
 	pkg := "mythic/container/commands/env/envCreateTask()"
 	resp.TaskID = task.Task.ID
 

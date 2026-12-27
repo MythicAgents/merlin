@@ -1,6 +1,7 @@
 package build
 
 import (
+	"context"
 	"strings"
 	"testing"
 	"time"
@@ -56,7 +57,7 @@ func TestBuildMissingBuildmodeArg(t *testing.T) {
 		// buildmode intentionally omitted
 	})
 
-	resp := Build(msg)
+	resp := Build(context.Background(), msg)
 
 	if !strings.Contains(resp.BuildStdErr, "error getting the 'buildmode' key") {
 		t.Fatalf("expected a 'buildmode' key retrieval error, got BuildStdErr=%q", resp.BuildStdErr)
@@ -74,7 +75,7 @@ func TestBuildMissingHTTPClientArg(t *testing.T) {
 		// httpClient intentionally omitted
 	})
 
-	resp := Build(msg)
+	resp := Build(context.Background(), msg)
 
 	if !strings.Contains(resp.BuildStdErr, "error getting the 'httpClient' key") {
 		t.Fatalf("expected a 'httpClient' key retrieval error, got BuildStdErr=%q", resp.BuildStdErr)
@@ -144,7 +145,7 @@ func TestBuildRefusesParrotOnPlaintextCallback(t *testing.T) {
 
 	// Without the check, Build goes on to contact Mythic and does not return.
 	result := make(chan structs.PayloadBuildResponse, 1)
-	go func() { result <- Build(msg) }()
+	go func() { result <- Build(context.Background(), msg) }()
 	var resp structs.PayloadBuildResponse
 	select {
 	case resp = <-result:

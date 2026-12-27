@@ -1,0 +1,151 @@
+cd
+cd directory (directory) String [Default required=true]
+create-process
+create-process filename (shellcode) ChooseOne [Default required=true]
+create-process file (file) File [New File required=true]
+create-process spawnto (spawnto) String [Default required=true] [New File required=true]
+create-process args (args) String [Default required=false] [New File required=false]
+donut
+donut module (n) String [Default required=false] [New File required=false]
+donut url (u) String [Default required=false] [New File required=false]
+donut entropy (e) ChooseOne [Default required=true] [New File required=true]
+donut arch (a) ChooseOne [Default required=false] [New File required=false]
+donut bypass (b) String [Default required=false] [New File required=false]
+donut entrypoint (y) Boolean [Default required=false] [New File required=false]
+donut exit (x) ChooseOne [Default required=false] [New File required=false]
+donut class (c) String [Default required=false] [New File required=false]
+donut domain (d) String [Default required=false] [New File required=false]
+donut method (m) String [Default required=false] [New File required=false]
+donut parameters (p) String [Default required=false] [New File required=false]
+donut unicode (w) Boolean [Default required=false] [New File required=false]
+donut runtime (r) String [Default required=false] [New File required=false]
+donut thread (t) Boolean [Default required=false] [New File required=false]
+donut compress (z) ChooseOne [Default required=false] [New File required=false]
+donut type (type) ChooseOne [Default required=true] [New File required=true]
+donut spawnto (spawnto) String [Default required=true] [New File required=true]
+donut spawntoargs (args) String [Default required=false] [New File required=false]
+donut file () File [New File required=true]
+donut filename (i) ChooseOne [Default required=true]
+download
+download file (file) String [Default required=true]
+env
+env method (method) ChooseOne [Default required=true]
+env arguments (args) String [Default required=false]
+execute-assembly
+execute-assembly file (file) File [New File required=true]
+execute-assembly filename (assembly) ChooseOne [Default required=true]
+execute-assembly arguments (args) String [Default required=false] [New File required=false]
+execute-assembly spawnto (spawnto) String [Default required=true] [New File required=true]
+execute-assembly spawntoargs (spawntoargs) String [Default required=false] [New File required=false]
+execute-pe
+execute-pe file (file) File [New File required=true]
+execute-pe filename (executable) ChooseOne [Default required=true]
+execute-pe arguments (args) String [Default required=false] [New File required=false]
+execute-pe spawnto (spawnto) String [Default required=true] [New File required=true]
+execute-pe spawntoargs (spawntoargs) String [Default required=false] [New File required=false]
+execute-shellcode
+execute-shellcode file (file) File [New File required=true]
+execute-shellcode filename (shellcode) ChooseOne [Default required=true]
+execute-shellcode method (method) ChooseOne [Default required=true] [New File required=true]
+execute-shellcode pid (pid) Number [Default required=true] [New File required=true]
+exit
+ifconfig
+invoke-assembly
+invoke-assembly assembly (assembly) String [Default required=true]
+invoke-assembly arguments (args) String [Default required=false]
+ja3
+ja3 ja3string (ja3string) String [Default required=true]
+killdate
+killdate date (date) String [Default required=true]
+killprocess
+killprocess pid (pid) String [Default required=true]
+list-assembly
+load-assembly
+load-assembly filename (filename) ChooseOne [Default required=true]
+load-assembly file (file) File [New File required=true]
+ls
+ls path (path) String [Default required=false]
+make_token
+make_token user (user) String [Default required=true]
+make_token pass (pass) String [Default required=true]
+maxretry
+maxretry maxretry (maxretry) Number [Default required=true]
+memfd
+memfd file (file) File [New File required=true]
+memfd filename (filename) ChooseOne [Default required=true]
+memfd args (args) String [Default required=true] [New File required=false]
+memory
+memory method (method) ChooseOne [Default required=true]
+memory module (module) String [Default required=true] [Patch required=true] [Read required=true] [Write required=true]
+memory proc (proc) String [Default required=true] [Patch required=true] [Read required=true] [Write required=true]
+memory bytes (bytes) String [Default required=false] [Write required=true]
+memory patch-bytes (patch-bytes) String [Patch required=true]
+memory length (length) Number [Default required=false] [Read required=true]
+mimikatz
+mimikatz arguments (arguments) String [Default required=true]
+mimikatz spawnto (spawnto) String [Default required=true]
+mimikatz spawntoargs (spawntoargs) String [Default required=false]
+netstat
+netstat protocol (proto) ChooseOne [Default required=false]
+nslookup
+nslookup host (host) String [Default required=true]
+parrot
+parrot client (client) String [Default required=true]
+pipes
+ps
+pwd
+rev2Self
+rm
+rm path (path) String [Default required=true]
+run
+run executable (executable) String [Default required=true]
+run arguments (args) String [Default required=false]
+runas
+runas executable (executable) String [Default required=true]
+runas arguments (args) String [Default required=false]
+runas user (user) String [Default required=true]
+runas password (pass) String [Default required=true]
+sdelete
+sdelete path (path) String [Default required=true]
+shell
+shell arguments (args) String [Default required=true]
+skew
+skew amount (amount) Number [Default required=true]
+sleep
+sleep time (time) String [Default required=true]
+socks
+socks action (action) ChooseOne [Default required=true]
+socks port (port) Number [Default required=true]
+srdi
+srdi file (file) File [New File required=true]
+srdi filename (filename) ChooseOne [Default required=true]
+srdi function (f) String [Default required=true] [New File required=true]
+srdi header (c) Boolean [Default required=false] [New File required=false]
+srdi userData (u) String [Default required=false] [New File required=false]
+srdi spawnto (spawnto) String [Default required=true] [New File required=true]
+srdi spawntoargs (spawntoargs) String [Default required=false] [New File required=false]
+srdi method (method) ChooseOne [Default required=true] [New File required=true]
+srdi pid (pid) Number [Default required=false] [New File required=false]
+ssh
+ssh username (user) String [Default required=true]
+ssh password (pass) String [Default required=true]
+ssh host (host) String [Default required=true]
+ssh executable (executable) String [Default required=true]
+ssh arguments (args) String [Default required=false]
+steal_token
+steal_token pid (pid) Number [Default required=true]
+timestomp
+timestomp source (source) String [Default required=true]
+timestomp destination (destination) String [Default required=true]
+token
+token method (method) ChooseOne [Default required=true]
+token arguments (args) String [Default required=false]
+token pid (pid) Number [Steal Token required=true]
+token token-pid (token-pid) Number [Token Privs required=false]
+token username (username) String [Make Token required=true]
+token password (password) String [Make Token required=true]
+upload
+upload file (file) File [New File required=true]
+upload filename (filename) ChooseOne [Default required=true]
+upload path (path) String [Default required=true] [New File required=true]
+uptime

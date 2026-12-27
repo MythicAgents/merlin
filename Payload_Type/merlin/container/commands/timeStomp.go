@@ -17,6 +17,7 @@ package commands
 
 import (
 	// Standard
+	"context"
 	"fmt"
 
 	// Mythic
@@ -107,7 +108,7 @@ func timeStomp() structs.Command {
 }
 
 // timeStompCreateTask takes a Mythic Task and converts into a Merlin Job that is encoded into JSON and subsequently sent to the Merlin Agent
-func timeStompCreateTask(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
+func timeStompCreateTask(_ context.Context, task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
 	pkg := "mythic/container/commands/timeStomp/timeStompCreateTask()"
 	resp.TaskID = task.Task.ID
 

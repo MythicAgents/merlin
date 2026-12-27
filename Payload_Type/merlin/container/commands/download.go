@@ -17,6 +17,7 @@ package commands
 
 import (
 	// Standard
+	"context"
 	"encoding/json"
 	"fmt"
 
@@ -83,7 +84,7 @@ func download() structs.Command {
 	return command
 }
 
-func downloadCreateTasking(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
+func downloadCreateTasking(_ context.Context, task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
 	resp.TaskID = task.Task.ID
 	filepath, err := task.Args.GetStringArg("file")
 	if err != nil {

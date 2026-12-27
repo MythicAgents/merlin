@@ -16,6 +16,7 @@ You should have received a copy of the GNU General Public License along with Mer
 package commands
 
 import (
+	"context"
 	"encoding/base64"
 	"encoding/json"
 
@@ -143,13 +144,13 @@ func upload() structs.Command {
 }
 
 // uploadCreateTask takes a Mythic Task and converts into a Merlin Job that is encoded into JSON and subsequently sent to the Merlin Agent
-func uploadCreateTask(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
+func uploadCreateTask(ctx context.Context, task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
 	pkg := "mythic/container/commands/upload/uploadCreateTask()"
 	resp.TaskID = task.Task.ID
 
 	// Get the file as a byte array, its name, and any errors
 	logging.LogDebug(fmt.Sprintf("Payload_Type/merlin/mythic/container/commands/upload/upload.go/uploadCreateTask(): called for task %d", task.Task.ID))
-	data, filename, err := GetFile(task)
+	data, filename, err := GetFile(ctx, task)
 	if err != nil {
 		resp.Error = fmt.Sprintf("%s: %s", pkg, err)
 		resp.Success = false

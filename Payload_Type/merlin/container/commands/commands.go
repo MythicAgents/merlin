@@ -18,6 +18,7 @@ package commands
 
 import (
 	// Standard
+	"context"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -28,6 +29,12 @@ import (
 
 	// Merlin Message
 	"github.com/Ne0nd0g/merlin-message/jobs"
+)
+
+// The file RPCs used by the commands, held in variables so that tests can stand in for the Mythic server
+var (
+	sendFileSearch     = mythicrpc.SendMythicRPCFileSearch
+	sendFileGetContent = mythicrpc.SendMythicRPCFileGetContent
 )
 
 type Command interface {
@@ -54,7 +61,7 @@ func Commands() (commands []structs.Command) {
 }
 
 // taskFunctionParseArgDictionary is a generic function used to parse the input map into the provided Mythic task message
-func taskFunctionParseArgDictionary(args *structs.PTTaskMessageArgsData, input map[string]interface{}) error {
+func taskFunctionParseArgDictionary(_ context.Context, args *structs.PTTaskMessageArgsData, input map[string]interface{}) error {
 	// Nothing ot parse
 	if len(input) == 0 {
 		return nil
@@ -63,7 +70,7 @@ func taskFunctionParseArgDictionary(args *structs.PTTaskMessageArgsData, input m
 }
 
 // taskFunctionParseArgString is a generic function used to parse the input string into the provided Mythic task message
-func taskFunctionParseArgString(args *structs.PTTaskMessageArgsData, input string) error {
+func taskFunctionParseArgString(_ context.Context, args *structs.PTTaskMessageArgsData, input string) error {
 	// Nothing to parse
 	if input == "" {
 		return nil
@@ -75,7 +82,8 @@ func taskFunctionParseArgString(args *structs.PTTaskMessageArgsData, input strin
 // The Mythic task must have a "filename" and "file" command arguments.
 // The "filename" command argument references a file that has already been uploaded to Mythic.
 // The "file" command argument reference is used when a new file was uploaded as part of the Mythic task.
-func GetFile(task *structs.PTTaskMessageAllData) (data []byte, filename string, err error) {
+// The context must be the one Mythic gave the command because it carries the operator's permissions.
+func GetFile(ctx context.Context, task *structs.PTTaskMessageAllData) (data []byte, filename string, err error) {
 	fmt.Printf("@@@ GetFile called for parameter group: %s\n", strings.ToLower(task.Task.ParameterGroupName))
 	pkg := "merlin/Payload_Type/merlin/mythic/container/commands/commands.go/GetFile():"
 	// Determine if a "filename" or "file" Mythic command argument was provided
@@ -93,7 +101,7 @@ func GetFile(task *structs.PTTaskMessageAllData) (data []byte, filename string, 
 			err = fmt.Errorf("%s there was an error getting the \"filename\" command argument for task %d: %s", pkg, task.Task.ID, err)
 			return
 		}
-		data, err = GetFileByName(filename, task.Callback.ID)
+		data, err = GetFileByName(ctx, filename, task.Callback.ID)
 		if err != nil {
 			err = fmt.Errorf("%s there was an error getting the file by its name \"%s\" for task %d: %s", pkg, filename, task.Task.ID, err)
 			return
@@ -105,12 +113,12 @@ func GetFile(task *structs.PTTaskMessageAllData) (data []byte, filename string, 
 			err = fmt.Errorf("%s there was an error getting the \"file\" command argument for task %d: %s", pkg, task.Task.ID, err)
 			return
 		}
-		data, err = GetFileContents(fileID)
+		data, err = GetFileContents(ctx, fileID)
 		if err != nil {
 			err = fmt.Errorf("%s there was an error getting the file by its id \"%s\" for task %d: %s", pkg, fileID, task.Task.ID, err)
 			return
 		}
-		filename, err = GetFileName(fileID)
+		filename, err = GetFileName(ctx, fileID)
 		if err != nil {
 			err = fmt.Errorf("%s there was an error getting the file name by its id \"%s\" for task %d: %s", pkg, fileID, task.Task.ID, err)
 			return
@@ -125,7 +133,7 @@ func GetFile(task *structs.PTTaskMessageAllData) (data []byte, filename string, 
 
 // GetFileList queries the Mythic server for files it knows about and returns a list of those Mythic file objects
 // This function is used as a DynamicQuery to populate Mythic Command Parameter dropdown lists
-func GetFileList(msg structs.PTRPCDynamicQueryFunctionMessage) (files []string) {
+func GetFileList(ctx context.Context, msg structs.PTRPCDynamicQueryFunctionMessage) (files []string) {
 	search := mythicrpc.MythicRPCFileSearchMessage{
 		TaskID:              0,
 		CallbackID:          msg.Callback,
@@ -138,7 +146,7 @@ func GetFileList(msg structs.PTRPCDynamicQueryFunctionMessage) (files []string) 
 		IsDownloadFromAgent: false,
 		IsScreenshot:        false,
 	}
-	resp, err := mythicrpc.SendMythicRPCFileSearch(search)
+	resp, err := sendFileSearch(ctx, search)
 	if err != nil {
 		fmt.Printf("Payload_Type/merlin/mythic/container/commands/GetFileList(): there was an error calling the SendMythicRPCFileSearch function: %s", err)
 		return
@@ -156,7 +164,7 @@ func GetFileList(msg structs.PTRPCDynamicQueryFunctionMessage) (files []string) 
 }
 
 // GetFileByName queries the Mythic server for files that match the passed in name argument and returns the contents of the first match
-func GetFileByName(name string, callback int) (contents []byte, err error) {
+func GetFileByName(ctx context.Context, name string, callback int) (contents []byte, err error) {
 	search := mythicrpc.MythicRPCFileSearchMessage{
 		TaskID:              0,
 		CallbackID:          callback,
@@ -169,9 +177,14 @@ func GetFileByName(name string, callback int) (contents []byte, err error) {
 		IsDownloadFromAgent: false,
 		IsScreenshot:        false,
 	}
-	resp, err := mythicrpc.SendMythicRPCFileSearch(search)
+	resp, err := sendFileSearch(ctx, search)
 	if err != nil {
 		err = fmt.Errorf("Payload_Type/merlin/mythic/container/commands/GetFileByName(): there was an error calling the SendMythicRPCFileSearch function: %s", err)
+		return
+	}
+
+	if !resp.Success {
+		err = fmt.Errorf("Payload_Type/merlin/mythic/container/commands/GetFileByName(): Mythic did not complete the file search: %s", resp.Error)
 		return
 	}
 
@@ -182,21 +195,26 @@ func GetFileByName(name string, callback int) (contents []byte, err error) {
 
 	for _, file := range resp.Files {
 		if file.Filename == name {
-			contents, err = GetFileContents(file.AgentFileID)
+			contents, err = GetFileContents(ctx, file.AgentFileID)
 		}
 	}
 	return
 }
 
 // GetFileContents retrieves the file content as bytes for the provided fileID string
-func GetFileContents(fileID string) (contents []byte, err error) {
+func GetFileContents(ctx context.Context, fileID string) (contents []byte, err error) {
 	fmt.Println("@@@ GetFileContents called with fileID:", fileID)
 	msg := mythicrpc.MythicRPCFileGetContentMessage{
 		AgentFileID: fileID,
 	}
-	resp, err := mythicrpc.SendMythicRPCFileGetContent(msg)
+	resp, err := sendFileGetContent(ctx, msg)
 	if err != nil {
-		err = fmt.Errorf("Payload_Type/merlin/mythic/container/commands/GetFileContents(): the SendMythicRPCFileGetContent function returned an error: %s", resp.Error)
+		err = fmt.Errorf("Payload_Type/merlin/mythic/container/commands/GetFileContents(): the SendMythicRPCFileGetContent function returned an error: %s", err)
+		return
+	}
+	// Mythic reports a refused or failed download here and not as an error
+	if !resp.Success {
+		err = fmt.Errorf("Payload_Type/merlin/mythic/container/commands/GetFileContents(): Mythic did not return the file: %s", resp.Error)
 		return
 	}
 	fmt.Printf("@@@ GetFileContents received content of length: %d\n", len(resp.Content))
@@ -205,7 +223,7 @@ func GetFileContents(fileID string) (contents []byte, err error) {
 }
 
 // GetFileName retrieves the file name for the provided fileID string
-func GetFileName(fileID string) (name string, err error) {
+func GetFileName(ctx context.Context, fileID string) (name string, err error) {
 	fmt.Println("@@@ GetFileName called with fileID:", fileID)
 	search := mythicrpc.MythicRPCFileSearchMessage{
 		TaskID:              0,
@@ -219,9 +237,15 @@ func GetFileName(fileID string) (name string, err error) {
 		IsDownloadFromAgent: false,
 		IsScreenshot:        false,
 	}
-	resp, err := mythicrpc.SendMythicRPCFileSearch(search)
+	resp, err := sendFileSearch(ctx, search)
 	if err != nil {
 		err = fmt.Errorf("Payload_Type/merlin/mythic/container/commands/GetFileName(): there was an error calling the SendMythicRPCFileSearch function: %s", err)
+		fmt.Println("@@@ GetFileName error:", err)
+		return
+	}
+
+	if !resp.Success {
+		err = fmt.Errorf("Payload_Type/merlin/mythic/container/commands/GetFileName(): Mythic did not complete the file search: %s", resp.Error)
 		fmt.Println("@@@ GetFileName error:", err)
 		return
 	}

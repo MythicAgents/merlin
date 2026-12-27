@@ -17,6 +17,7 @@ package commands
 
 import (
 	// Standard
+	"context"
 	"fmt"
 
 	// Mythic
@@ -106,7 +107,7 @@ func socks() structs.Command {
 }
 
 // socksCreateTask takes a Mythic Task and converts into a Merlin Job that is encoded into JSON and subsequently sent to the Merlin Agent
-func socksCreateTask(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
+func socksCreateTask(ctx context.Context, task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
 	pkg := "mythic/container/commands/socks/socksCreateTask()"
 	resp.TaskID = task.Task.ID
 
@@ -132,7 +133,7 @@ func socksCreateTask(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCre
 			RemoteIP:   "",
 			PortType:   rabbitmq.CALLBACK_PORT_TYPE_SOCKS,
 		}
-		rpcResp, rpcErr := mythicrpc.SendMythicRPCProxyStart(m)
+		rpcResp, rpcErr := mythicrpc.SendMythicRPCProxyStart(ctx, m)
 		if rpcErr != nil {
 			resp.Error = fmt.Sprintf("%s: %s", pkg, rpcErr)
 			resp.Success = false
@@ -151,7 +152,7 @@ func socksCreateTask(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCre
 			Port:     int(port),
 			PortType: rabbitmq.CALLBACK_PORT_TYPE_SOCKS,
 		}
-		rpcResp, rpcErr := mythicrpc.SendMythicRPCProxyStop(m)
+		rpcResp, rpcErr := mythicrpc.SendMythicRPCProxyStop(ctx, m)
 		if rpcErr != nil {
 			resp.Error = fmt.Sprintf("%s: %s", pkg, rpcErr)
 			resp.Success = false

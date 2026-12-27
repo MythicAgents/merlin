@@ -18,6 +18,7 @@ package commands
 import (
 	// Standard
 	"bytes"
+	"context"
 	"encoding/base64"
 	"fmt"
 
@@ -202,12 +203,12 @@ func executePE() structs.Command {
 	return command
 }
 
-func executePECreateTasking(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
+func executePECreateTasking(ctx context.Context, task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
 	pkg := "mythic/container/commands/executePE/executePECreateTask()"
 	resp.TaskID = task.Task.ID
 
 	// Get the file as a byte array, its name, and any errors
-	data, filename, err := GetFile(task)
+	data, filename, err := GetFile(ctx, task)
 	if err != nil {
 		resp.Error = fmt.Sprintf("%s: %s", pkg, err)
 		resp.Success = false

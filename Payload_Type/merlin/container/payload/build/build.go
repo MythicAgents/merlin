@@ -18,6 +18,7 @@ package build
 
 import (
 	// Standard
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -36,8 +37,11 @@ import (
 
 var debugInfo = false
 
+// sendBuildStep is the build step RPC, held in a variable so that tests can stand in for the Mythic server
+var sendBuildStep = mythicrpc.SendMythicRPCPayloadUpdateBuildStep
+
 // Build is the function Mythic calls to compile the Merlin Agent
-func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildResponse) {
+func Build(ctx context.Context, msg structs.PayloadBuildMessage) (response structs.PayloadBuildResponse) {
 	pkg := "mythic/container/payload/build/Build()"
 	response.PayloadUUID = msg.PayloadUUID
 	response.UpdatedCommandList = &msg.CommandList
@@ -343,7 +347,8 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 	}
 
 	// Tell Mythic we're done with configuration
-	resp, err := mythicrpc.SendMythicRPCPayloadUpdateBuildStep(
+	updateBuildStep(
+		ctx,
 		mythicrpc.MythicRPCPayloadUpdateBuildStepMessage{
 			PayloadUUID: msg.PayloadUUID,
 			StepName:    "Configuring",
@@ -352,11 +357,6 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 			StepSuccess: true,
 		},
 	)
-	if err != nil {
-		err = fmt.Errorf("%s: there was an error sending the MythicRPCPayloadUpdateBuildStepMessage RPC message: %s, %s", pkg, err, resp.Error)
-		logging.LogError(err, "returning with error")
-		// Do not return, keep going
-	}
 
 	// Build the payload
 	// 	Set GO environment variables
@@ -364,7 +364,8 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 	if err != nil {
 		response.BuildMessage = "there was an error compiling the agent"
 		response.BuildStdErr = fmt.Sprintf("there was an error setting the GOOS environment variable to %s: %s", msg.SelectedOS, err)
-		resp, err = mythicrpc.SendMythicRPCPayloadUpdateBuildStep(
+		updateBuildStep(
+			ctx,
 			mythicrpc.MythicRPCPayloadUpdateBuildStepMessage{
 				PayloadUUID: msg.PayloadUUID,
 				StepName:    "Compiling",
@@ -373,18 +374,14 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 				StepSuccess: false,
 			},
 		)
-		if err != nil {
-			err = fmt.Errorf("%s: there was an error sending the MythicRPCPayloadUpdateBuildStepMessage RPC message: %s, %s", pkg, err, resp.Error)
-			logging.LogError(err, "continuing")
-			// Do not return, keep going
-		}
 		return
 	}
 	err = os.Setenv("GOARCH", arch)
 	if err != nil {
 		response.BuildMessage = "there was an error compiling the agent"
 		response.BuildStdErr = fmt.Sprintf("there was an error setting the GOARCH environment variable to %s: %s", arch, err)
-		resp, err = mythicrpc.SendMythicRPCPayloadUpdateBuildStep(
+		updateBuildStep(
+			ctx,
 			mythicrpc.MythicRPCPayloadUpdateBuildStepMessage{
 				PayloadUUID: msg.PayloadUUID,
 				StepName:    "Compiling",
@@ -393,11 +390,6 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 				StepSuccess: false,
 			},
 		)
-		if err != nil {
-			err = fmt.Errorf("%s: there was an error sending the MythicRPCPayloadUpdateBuildStepMessage RPC message: %s, %s", pkg, err, resp.Error)
-			logging.LogError(err, "returning with error")
-			// Do not return, keep going
-		}
 		return
 	}
 
@@ -413,7 +405,8 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 		if err != nil {
 			response.BuildMessage = "there was an error compiling the agent"
 			response.BuildStdErr = fmt.Sprintf("there was an error setting the 'CGO_ENABLED' environment variable to '1': %s", err)
-			resp, err = mythicrpc.SendMythicRPCPayloadUpdateBuildStep(
+			updateBuildStep(
+				ctx,
 				mythicrpc.MythicRPCPayloadUpdateBuildStepMessage{
 					PayloadUUID: msg.PayloadUUID,
 					StepName:    "Compiling",
@@ -422,11 +415,6 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 					StepSuccess: false,
 				},
 			)
-			if err != nil {
-				err = fmt.Errorf("%s: there was an error sending the MythicRPCPayloadUpdateBuildStepMessage RPC message: %s, %s", pkg, err, resp.Error)
-				logging.LogError(err, "returning with error")
-				// Do not return, keep going
-			}
 			return
 		}
 
@@ -446,7 +434,8 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 			if err != nil {
 				response.BuildMessage = "there was an error compiling the agent"
 				response.BuildStdErr = fmt.Sprintf("there was an error setting the 'CC' environment variable to 'x86_64-w64-mingw32-gcc\"': %s", err)
-				resp, err = mythicrpc.SendMythicRPCPayloadUpdateBuildStep(
+				updateBuildStep(
+					ctx,
 					mythicrpc.MythicRPCPayloadUpdateBuildStepMessage{
 						PayloadUUID: msg.PayloadUUID,
 						StepName:    "Compiling",
@@ -455,11 +444,6 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 						StepSuccess: false,
 					},
 				)
-				if err != nil {
-					err = fmt.Errorf("%s: there was an error sending the MythicRPCPayloadUpdateBuildStepMessage RPC message: %s, %s", pkg, err, resp.Error)
-					logging.LogError(err, "returning with error")
-					// Do not return, keep going
-				}
 				return
 			}
 		}
@@ -479,7 +463,8 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 		response.BuildMessage += "there was an error compiling the agent"
 		response.BuildStdErr = err.Error()
 		logging.LogError(err, "returning with error")
-		resp, err = mythicrpc.SendMythicRPCPayloadUpdateBuildStep(
+		updateBuildStep(
+			ctx,
 			mythicrpc.MythicRPCPayloadUpdateBuildStepMessage{
 				PayloadUUID: msg.PayloadUUID,
 				StepName:    "Compiling",
@@ -488,14 +473,10 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 				StepSuccess: false,
 			},
 		)
-		if err != nil {
-			err = fmt.Errorf("%s: there was an error sending the MythicRPCPayloadUpdateBuildStepMessage RPC message: %s, %s", pkg, err, resp.Error)
-			logging.LogError(err, "returning with error")
-			// Do not return, keep going
-		}
 		return
 	}
-	resp, err = mythicrpc.SendMythicRPCPayloadUpdateBuildStep(
+	updateBuildStep(
+		ctx,
 		mythicrpc.MythicRPCPayloadUpdateBuildStepMessage{
 			PayloadUUID: msg.PayloadUUID,
 			StepName:    "Compiling",
@@ -504,18 +485,14 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 			StepSuccess: true,
 		},
 	)
-	if err != nil {
-		err = fmt.Errorf("%s: there was an error sending the MythicRPCPayloadUpdateBuildStepMessage RPC message: %s, %s", pkg, err, resp.Error)
-		logging.LogError(err, "continuing")
-		// Do not return, keep going
-	}
 
 	// Read the payload file into memory
 	payload, err := os.ReadFile(filepath.Join("/", "Mythic", "agent", "merlin.bin"))
 	if err != nil {
 		response.BuildMessage = "Failed to find final payload"
 		response.BuildStdErr = err.Error()
-		resp, err = mythicrpc.SendMythicRPCPayloadUpdateBuildStep(
+		updateBuildStep(
+			ctx,
 			mythicrpc.MythicRPCPayloadUpdateBuildStepMessage{
 				PayloadUUID: msg.PayloadUUID,
 				StepName:    "Returning",
@@ -524,10 +501,6 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 				StepSuccess: false,
 			},
 		)
-		if err != nil {
-			err = fmt.Errorf("%s: there was an error sending the MythicRPCPayloadUpdateBuildStepMessage RPC message: %s, %s", pkg, err, resp.Error)
-			logging.LogError(err, "returning with error")
-		}
 		return
 	}
 
@@ -538,8 +511,61 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 
 	response.Success = true
 	response.Payload = &payload
+	response.BuildMetadata = buildMetadata(msg.SelectedOS, arch, mode)
 
 	return
+}
+
+// updateBuildStep reports the progress of one build step to Mythic. An update that fails or that Mythic refuses is logged
+// and does not stop the build. The context must be the one Mythic gave Build because it carries the operator's permissions.
+func updateBuildStep(ctx context.Context, step mythicrpc.MythicRPCPayloadUpdateBuildStepMessage) {
+	pkg := "mythic/container/payload/build/updateBuildStep()"
+	resp, err := sendBuildStep(ctx, step)
+	if err == nil && !resp.Success {
+		err = fmt.Errorf("%s", resp.Error)
+	}
+	if err != nil {
+		err = fmt.Errorf("%s: there was an error updating the '%s' build step: %s", pkg, step.StepName, err)
+		logging.LogError(err, "continuing")
+	}
+}
+
+// buildMetadata returns the architecture and format of the payload, which Mythic uses to decide which wrappers accept it.
+// The operating system and architecture are Go's names. Mythic has no value for MIPS, so those payloads return nil.
+func buildMetadata(goos, goarch, mode string) *structs.PayloadBuildMetadata {
+	var metadata structs.PayloadBuildMetadata
+	switch goarch {
+	case "amd64":
+		metadata.Architecture = structs.PAYLOAD_BUILD_ARCHITECTURE_X64
+	case "386":
+		metadata.Architecture = structs.PAYLOAD_BUILD_ARCHITECTURE_X86
+	case "arm":
+		metadata.Architecture = structs.PAYLOAD_BUILD_ARCHITECTURE_ARM
+	case "arm64":
+		metadata.Architecture = structs.PAYLOAD_BUILD_ARCHITECTURE_ARM64
+	default:
+		return nil
+	}
+
+	// Only Windows payloads are converted to shellcode, elsewhere "raw" returns the shared library
+	library := mode == "shared" || mode == "raw"
+	switch {
+	case goos == "windows" && mode == "raw":
+		metadata.Format = structs.PAYLOAD_BUILD_FORMAT_SHELLCODE
+	case goos == "windows" && library:
+		metadata.Format = structs.PAYLOAD_BUILD_FORMAT_DLL
+	case goos == "windows":
+		metadata.Format = structs.PAYLOAD_BUILD_FORMAT_EXE
+	case goos == "darwin" && library:
+		metadata.Format = structs.PAYLOAD_BUILD_FORMAT_DYLIB
+	case goos == "darwin":
+		metadata.Format = structs.PAYLOAD_BUILD_FORMAT_MACHO
+	case library:
+		metadata.Format = structs.PAYLOAD_BUILD_FORMAT_SO
+	default:
+		metadata.Format = structs.PAYLOAD_BUILD_FORMAT_ELF
+	}
+	return &metadata
 }
 
 // tlsFlags reads the payload's ja3 and parrot build parameters and returns the linker flags that compile them into the
@@ -565,16 +591,15 @@ func tlsFlags(msg structs.PayloadBuildMessage) (string, error) {
 
 func NewPayload() (structs.PayloadType, error) {
 	payload := structs.PayloadType{
-		Name:                                   "merlin",
-		FileExtension:                          "",
-		Author:                                 "Russel Van Tuyl @Ne0nd0g",
-		SupportedOS:                            []string{structs.SUPPORTED_OS_WINDOWS, structs.SUPPORTED_OS_LINUX, structs.SUPPORTED_OS_MACOS, "freebsd", "openbsd", "solaris"},
-		Wrapper:                                false,
-		CanBeWrappedByTheFollowingPayloadTypes: []string{"service_wrapper", "scarecrow_wrapper"},
-		SupportsDynamicLoading:                 false,
-		Description:                            "A port of Merlin from https://www.github.com/Ne0nd0g/merlin to Mythic",
-		SupportedC2Profiles:                    []string{"http"},
-		MythicEncryptsData:                     true,
+		Name:                   "merlin",
+		FileExtension:          "",
+		Author:                 "Russel Van Tuyl @Ne0nd0g",
+		SupportedOS:            []string{structs.SUPPORTED_OS_WINDOWS, structs.SUPPORTED_OS_LINUX, structs.SUPPORTED_OS_MACOS, "freebsd", "openbsd", "solaris"},
+		Wrapper:                false,
+		SupportsDynamicLoading: false,
+		Description:            "A port of Merlin from https://www.github.com/Ne0nd0g/merlin to Mythic",
+		SupportedC2Profiles:    []string{"http"},
+		MythicEncryptsData:     true,
 	}
 
 	// Create the build parameters

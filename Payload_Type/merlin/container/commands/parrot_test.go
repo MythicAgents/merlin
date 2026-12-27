@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"context"
 	"encoding/json"
 	"testing"
 
@@ -17,10 +18,10 @@ func TestParrotEmptyValueReachesAgent(t *testing.T) {
 	command := parrot()
 	for name, parse := range map[string]func(*structs.PTTaskMessageArgsData) error{
 		"typed": func(args *structs.PTTaskMessageArgsData) error {
-			return command.TaskFunctionParseArgString(args, `{"client": ""}`)
+			return command.TaskFunctionParseArgString(context.Background(), args, `{"client": ""}`)
 		},
 		"dialog": func(args *structs.PTTaskMessageArgsData) error {
-			return command.TaskFunctionParseArgDictionary(args, map[string]interface{}{"client": ""})
+			return command.TaskFunctionParseArgDictionary(context.Background(), args, map[string]interface{}{"client": ""})
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -36,7 +37,7 @@ func TestParrotEmptyValueReachesAgent(t *testing.T) {
 			}
 			task := structs.PTTaskMessageAllData{Args: args}
 			task.Task.CommandName = command.Name
-			if resp := command.TaskFunctionCreateTasking(&task); !resp.Success {
+			if resp := command.TaskFunctionCreateTasking(context.Background(), &task); !resp.Success {
 				t.Fatalf("tasking failed: %s", resp.Error)
 			}
 			final, err := task.Args.GetFinalArgs()

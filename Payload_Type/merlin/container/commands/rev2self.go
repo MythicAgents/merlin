@@ -17,6 +17,7 @@ package commands
 
 import (
 	// Standard
+	"context"
 	"fmt"
 	"strings"
 
@@ -59,7 +60,7 @@ func rev2Self() structs.Command {
 }
 
 // rev2SelfCreateTask takes a Mythic Task and converts into a Merlin Job that is encoded into JSON and subsequently sent to the Merlin Agent
-func rev2SelfCreateTask(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
+func rev2SelfCreateTask(_ context.Context, task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
 	pkg := "mythic/container/commands/rev2Self/rev2SelfCreateTask()"
 	resp.TaskID = task.Task.ID
 

@@ -16,6 +16,7 @@ You should have received a copy of the GNU General Public License along with Mer
 package commands
 
 import (
+	"context"
 	"fmt"
 
 	// Mythic
@@ -56,7 +57,7 @@ func ifconfig() structs.Command {
 }
 
 // ifconfigCreateTasking task a Mythic Task and converts into a Merlin Job that that is encoded into JSON and subsequently sent to the Merlin Agent
-func ifconfigCreateTasking(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
+func ifconfigCreateTasking(_ context.Context, task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
 	resp.TaskID = task.Task.ID
 
 	job := jobs.Command{

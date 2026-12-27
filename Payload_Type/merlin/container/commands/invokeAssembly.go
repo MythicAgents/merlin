@@ -17,6 +17,7 @@ package commands
 
 import (
 	// Standard
+	"context"
 	"fmt"
 	"strings"
 
@@ -109,7 +110,7 @@ func invokeAssembly() structs.Command {
 	return command
 }
 
-func invokeAssemblyCreateTasking(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
+func invokeAssemblyCreateTasking(_ context.Context, task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
 	pkg := "mythic/container/commands/invokeAssembly/invokeAssemblyCreateTask()"
 	resp.TaskID = task.Task.ID
 

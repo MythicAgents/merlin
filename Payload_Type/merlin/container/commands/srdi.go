@@ -17,6 +17,7 @@ package commands
 
 import (
 	// Standard
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -324,12 +325,12 @@ func srdiCmd() structs.Command {
 	return command
 }
 
-func sRDICreateTasking(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
+func sRDICreateTasking(ctx context.Context, task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
 	pkg := "mythic/container/commands/srdi/sRDICreateTask()"
 	resp.TaskID = task.Task.ID
 
 	// Get the file as a byte array, its name, and any errors
-	data, filename, err := GetFile(task)
+	data, filename, err := GetFile(ctx, task)
 	if err != nil {
 		err = fmt.Errorf("%s: %s", pkg, err)
 		resp.Error = err.Error()

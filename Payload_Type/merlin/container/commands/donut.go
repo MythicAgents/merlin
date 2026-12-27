@@ -18,6 +18,7 @@ package commands
 import (
 	// Standard
 	"bytes"
+	"context"
 	"encoding/base64"
 	"fmt"
 	"strconv"
@@ -654,12 +655,12 @@ func donutCmd() structs.Command {
 	return command
 }
 
-func donutCreateTasking(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
+func donutCreateTasking(ctx context.Context, task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
 	pkg := "mythic/container/commands/donut/donutCreateTask()"
 	resp.TaskID = task.Task.ID
 
 	// Get the file as a byte array, its name, and any errors
-	data, _, err := GetFile(task)
+	data, _, err := GetFile(ctx, task)
 	if err != nil {
 		err = fmt.Errorf("%s: %s", pkg, err)
 		resp.Error = err.Error()

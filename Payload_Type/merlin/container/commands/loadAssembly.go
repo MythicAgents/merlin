@@ -17,6 +17,7 @@ package commands
 
 import (
 	// Standard
+	"context"
 	"encoding/base64"
 	"fmt"
 	// Mythic
@@ -101,12 +102,12 @@ func loadAssembly() structs.Command {
 	return command
 }
 
-func createLoadAssemblyTask(task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
+func createLoadAssemblyTask(ctx context.Context, task *structs.PTTaskMessageAllData) (resp structs.PTTaskCreateTaskingMessageResponse) {
 	pkg := "mythic/container/commands/loadAssembly/loadAssemblyCreateTask()"
 	resp.TaskID = task.Task.ID
 
 	// Get the file as a byte array, its name, and any errors
-	data, filename, err := GetFile(task)
+	data, filename, err := GetFile(ctx, task)
 	if err != nil {
 		resp.Error = fmt.Sprintf("%s: %s", pkg, err)
 		resp.Success = false

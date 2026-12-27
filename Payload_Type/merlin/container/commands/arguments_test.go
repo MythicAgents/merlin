@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"context"
 	"encoding/json"
 	"reflect"
 	"testing"
@@ -67,7 +68,7 @@ func TestShellCreateTaskPreservesQuotedArguments(t *testing.T) {
 		"arguments": `net group "Domain Admins" /domain`,
 	})
 
-	resp := shellCreateTask(task)
+	resp := shellCreateTask(context.Background(), task)
 	if !resp.Success {
 		t.Fatalf("shellCreateTask returned error: %s", resp.Error)
 	}
@@ -88,7 +89,7 @@ func TestRunCreateTaskPreservesQuotedArguments(t *testing.T) {
 		"arguments":  `group "Domain Admins" /domain`,
 	})
 
-	resp := runCreateTask(task)
+	resp := runCreateTask(context.Background(), task)
 	if !resp.Success {
 		t.Fatalf("runCreateTask returned error: %s", resp.Error)
 	}
@@ -109,7 +110,7 @@ func TestAdditionalCreateTasksPreserveQuotedArguments(t *testing.T) {
 		command     structs.Command
 		commandName string
 		input       map[string]interface{}
-		create      func(*structs.PTTaskMessageAllData) structs.PTTaskCreateTaskingMessageResponse
+		create      func(context.Context, *structs.PTTaskMessageAllData) structs.PTTaskCreateTaskingMessageResponse
 		want        jobs.Command
 	}{
 		{
@@ -179,7 +180,7 @@ func TestAdditionalCreateTasksPreserveQuotedArguments(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			task := newTaskWithArgs(t, test.command, test.commandName, test.input)
 
-			resp := test.create(task)
+			resp := test.create(context.Background(), task)
 			if !resp.Success {
 				t.Fatalf("%s returned error: %s", test.name, resp.Error)
 			}

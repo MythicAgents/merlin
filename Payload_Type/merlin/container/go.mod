@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	github.com/Binject/go-donut v0.0.0-20220908180326-fcdcc35d591c
-	github.com/MythicMeta/MythicContainer v1.6.4
+	github.com/MythicMeta/MythicContainer v1.7.0-rc5
 	github.com/Ne0nd0g/merlin-message v1.3.0
 )
 
