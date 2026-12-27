@@ -19,6 +19,7 @@ package build
 import (
 	// Standard
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -520,14 +521,19 @@ func Build(ctx context.Context, msg structs.PayloadBuildMessage) (response struc
 // and does not stop the build. The context must be the one Mythic gave Build because it carries the operator's permissions.
 func updateBuildStep(ctx context.Context, step mythicrpc.MythicRPCPayloadUpdateBuildStepMessage) {
 	pkg := "mythic/container/payload/build/updateBuildStep()"
-	resp, err := sendBuildStep(ctx, step)
-	if err == nil && !resp.Success {
-		err = fmt.Errorf("%s", resp.Error)
-	}
-	if err != nil {
+	if err := buildStepError(sendBuildStep(ctx, step)); err != nil {
 		err = fmt.Errorf("%s: there was an error updating the '%s' build step: %s", pkg, step.StepName, err)
 		logging.LogError(err, "continuing")
 	}
+}
+
+// buildStepError returns why a build step update did not succeed, or nil if it did. Mythic never sets Success in this
+// reply, so only the error text tells a refused update from an accepted one.
+func buildStepError(resp *mythicrpc.MythicRPCPayloadUpdateBuildStepMessageResponse, err error) error {
+	if err == nil && !resp.Success && resp.Error != "" {
+		err = errors.New(resp.Error)
+	}
+	return err
 }
 
 // buildMetadata returns the architecture and format of the payload, which Mythic uses to decide which wrappers accept it.

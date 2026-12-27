@@ -70,7 +70,7 @@ started by Mythic, not run standalone during normal use.
 - **Pass on the context Mythic gives each handler** (v4). It carries the operator's identity and permissions, and
   Mythic refuses a request made with a new one. A test fails if the container calls `context.Background()`.
 - **Check `Success` on every Mythic RPC reply.** A refused request returns no Go error, and a failed one returns a nil
-  reply.
+  reply. The one exception is a build step update: Mythic never sets `Success` there, so check `Error`.
 - **`config.json` has no `remote_images` on the v4 line** until a v4 image is published. With the 3.x image listed,
   `mythic-cli install` pulls it instead of building this branch.
 - Mythic build/task parameters are read with `msg.GetStringArg`/`GetBooleanArg` (promoted from the

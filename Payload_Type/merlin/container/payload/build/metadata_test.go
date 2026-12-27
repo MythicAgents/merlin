@@ -53,10 +53,13 @@ func TestRPCBuildStep(t *testing.T) {
 	for name, reply := range map[string]struct {
 		resp *mythicrpc.MythicRPCPayloadUpdateBuildStepMessageResponse
 		err  error
+		want string
 	}{
-		"accepted": {&mythicrpc.MythicRPCPayloadUpdateBuildStepMessageResponse{Success: true}, nil},
-		"refused":  {&mythicrpc.MythicRPCPayloadUpdateBuildStepMessageResponse{Error: "missing scope"}, nil},
-		"failed":   {nil, errors.New("rpc response timed out")},
+		// Mythic v4.0.0rc10 and 3.4 answer an accepted update with Success false and no error
+		"accepted": {&mythicrpc.MythicRPCPayloadUpdateBuildStepMessageResponse{}, nil, ""},
+		"reported": {&mythicrpc.MythicRPCPayloadUpdateBuildStepMessageResponse{Success: true}, nil, ""},
+		"refused":  {&mythicrpc.MythicRPCPayloadUpdateBuildStepMessageResponse{Error: "missing scope"}, nil, "missing scope"},
+		"failed":   {nil, errors.New("rpc response timed out"), "rpc response timed out"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			var step string
@@ -70,6 +73,10 @@ func TestRPCBuildStep(t *testing.T) {
 			updateBuildStep(ctx, mythicrpc.MythicRPCPayloadUpdateBuildStepMessage{StepName: "Configuring"})
 			if step != "Configuring" {
 				t.Fatalf("sent step %q, want Configuring", step)
+			}
+			err := buildStepError(reply.resp, reply.err)
+			if (err != nil) != (reply.want != "") || err != nil && err.Error() != reply.want {
+				t.Fatalf("error = %v, want %q", err, reply.want)
 			}
 		})
 	}
