@@ -236,9 +236,9 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 		return
 	}
 
-	ja3, err := msg.GetStringArg("ja3")
+	tls, err := tlsFlags(msg)
 	if err != nil {
-		err = fmt.Errorf("%s: there was an error getting the 'ja3' key from the BuildParameter's map: %s", pkg, err)
+		err = fmt.Errorf("%s: %s", pkg, err)
 		response.BuildStdErr = err.Error()
 		logging.LogError(err, "returning with error")
 		return
@@ -304,9 +304,7 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 	ldflags += fmt.Sprintf(" -X \"main.padding=%s\"", padding)
 	ldflags += fmt.Sprintf(" -X \"main.verbose=%t\"", verbose)
 	ldflags += fmt.Sprintf(" -X \"main.debug=%t\"", debug)
-	if ja3 != "" {
-		ldflags += fmt.Sprintf(" -X \"main.ja3=%s\"", ja3)
-	}
+	ldflags += tls
 	if proxyHost != "" {
 		ldflags += fmt.Sprintf(" -X \"main.proxy=%s:%s\"", proxyHost, proxyPort)
 	}
@@ -542,6 +540,22 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 	response.Payload = &payload
 
 	return
+}
+
+// tlsFlags reads the payload's ja3 and parrot build parameters and returns the linker flags that compile them into the
+// Agent. An empty parameter adds nothing. When both are set, the Agent uses the JA3 string.
+func tlsFlags(msg structs.PayloadBuildMessage) (string, error) {
+	var flags string
+	for _, name := range []string{"ja3", "parrot"} {
+		value, err := msg.GetStringArg(name)
+		if err != nil {
+			return "", fmt.Errorf("there was an error getting the '%s' key from the BuildParameter's map: %s", name, err)
+		}
+		if value != "" {
+			flags += fmt.Sprintf(" -X \"main.%s=%s\"", name, value)
+		}
+	}
+	return flags, nil
 }
 
 func NewPayload() (structs.PayloadType, error) {

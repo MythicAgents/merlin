@@ -79,3 +79,54 @@ func TestBuildMissingHTTPClientArg(t *testing.T) {
 		t.Fatalf("expected a 'httpClient' key retrieval error, got BuildStdErr=%q", resp.BuildStdErr)
 	}
 }
+
+// TestTLSFlags verifies that the ja3 and parrot build parameters reach the
+// Agent's linker flags, and that an empty one adds nothing. It guards the fix
+// for the parrot parameter, which Mythic offered but the build never read.
+func TestTLSFlags(t *testing.T) {
+	const ja3 = "771,49195-49199-47,0-10-11-13,23-24,0"
+	for name, test := range map[string]struct{ ja3, parrot, want string }{
+		"neither": {"", "", ""},
+		"ja3":     {ja3, "", ` -X "main.ja3=` + ja3 + `"`},
+		"parrot":  {"", "HelloFirefox_Auto", ` -X "main.parrot=HelloFirefox_Auto"`},
+		"both":    {ja3, "HelloFirefox_Auto", ` -X "main.ja3=` + ja3 + `" -X "main.parrot=HelloFirefox_Auto"`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			got, err := tlsFlags(newBuildMessage(map[string]interface{}{"ja3": test.ja3, "parrot": test.parrot}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != test.want {
+				t.Fatalf("flags = %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
+// TestTLSFlagsMissingArg verifies that a build parameter Mythic did not send is
+// reported by name rather than silently ignored.
+func TestTLSFlagsMissingArg(t *testing.T) {
+	for _, name := range []string{"ja3", "parrot"} {
+		params := map[string]interface{}{"ja3": "", "parrot": ""}
+		delete(params, name)
+		if _, err := tlsFlags(newBuildMessage(params)); err == nil || !strings.Contains(err.Error(), "'"+name+"' key") {
+			t.Fatalf("missing %s: expected an error naming the key, got %v", name, err)
+		}
+	}
+}
+
+// TestTLSBuildParametersRegistered verifies that the payload type offers the
+// two parameters under the names tlsFlags reads.
+func TestTLSBuildParametersRegistered(t *testing.T) {
+	payload, err := NewPayload()
+	if err != nil {
+		t.Fatal(err)
+	}
+	offered := make(map[string]bool)
+	for _, param := range payload.BuildParameters {
+		offered[param.Name] = true
+	}
+	if !offered["ja3"] || !offered["parrot"] {
+		t.Fatalf("ja3 and parrot build parameters: got %v", offered)
+	}
+}

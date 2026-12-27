@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Fixed
+
+- Compile the payload's `parrot` build option into the Agent; Mythic offered the option but the build ignored it. If a JA3 string is also provided, the Agent uses the JA3 string.
+- Point the `parrot` command's help page at the parrot section of the Merlin documentation.
+
 ### Security
 
 - Updated the Mythic container to Go 1.27.5 and golang.org/x/net 0.65.0 to address reachable standard-library vulnerabilities and affected HTTP dependencies.
