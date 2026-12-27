@@ -31,6 +31,12 @@ sudo ./mythic-cli install github https://github.com/MythicAgents/merlin
 
 This branch is for Mythic v4, which is a release candidate.
 
+The Merlin v4 release candidate has one waived live-check criterion. On the tested Windows Server 2022 VM,
+`execute-assembly` delivered its task but returned no output, and Microsoft Defender reported a removal action
+against the Merlin process and `WerFault.exe`. The same Agent path ended early when tested without Mythic using
+input from both the v4 and 3.x containers. Registration, payload builds, check-in, shell, file transfer, SOCKS,
+and the service wrapper offer passed. This does not establish that `execute-assembly` works on other Windows hosts.
+
 ## Getting Started
 
 To get started:

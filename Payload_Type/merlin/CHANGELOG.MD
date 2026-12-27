@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Mythic v4 support is published on the `Mythic-v4.0.0` branch, and Mythic 3.x support stays on `main`. The README has the install command for each.
 - Installing this branch builds the container. The prebuilt image is for Mythic 3.x.
 
+### Known limitations
+
+- The v4 release candidate waives the Windows `execute-assembly` live-check criterion. On the tested Windows Server 2022 VM, the task returned no output and Microsoft Defender reported a removal action against the Merlin process and `WerFault.exe`. The same Agent path ended early without Mythic using input from both the v4 and 3.x containers. Other Windows hosts have not been verified.
+
 ### Fixed
 
 - Report an error when Mythic refuses or fails to return a file for a command. The Agent was tasked with an empty file instead.
