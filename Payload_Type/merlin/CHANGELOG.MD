@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Changed
+
+- Updated the payload's Agent dependency to released v2.6.0, the advertised Agent version to 2.6.0, and the remote image reference to v2.6.0.
+
 ### Fixed
 
 - Compile the payload's `parrot` build option into the Agent; Mythic offered the option but the build ignored it. If a JA3 string is also provided, the Agent uses the JA3 string. The build refuses a parrot when the callback host is not `https://`, because that payload could never check in.
@@ -13,6 +17,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Security
 
+- Updated the Agent build to Go 1.27.5 and replaced the inherited go-jose v3 dependency with v4 through Agent v2.6.0.
 - Updated the Mythic container to Go 1.27.5 and golang.org/x/net 0.65.0 to address reachable standard-library vulnerabilities and affected HTTP dependencies.
 
 ## 2.5.1 - 2026-10-12
