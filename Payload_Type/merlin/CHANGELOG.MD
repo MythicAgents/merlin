@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- Updated payload builds and the advertised Agent version to released Merlin Agent v2.6.0.
 - **Requires Mythic v4.** Upgraded github.com/MythicMeta/MythicContainer v1.6.4 => v1.7.0-rc5. Mythic 3.x refuses this version of the container, and Mythic v4 refuses earlier ones.
 - Payloads tell Mythic their architecture and file format. Mythic v4 uses these, instead of a list of wrapper names, to decide which wrappers accept a payload. MIPS payloads report neither because Mythic has no value for them.
 - Mythic v4 support is published on the `Mythic-v4.0.0` branch, and Mythic 3.x support stays on `main`. The README has the install command for each.
@@ -26,6 +27,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Security
 
+- Updated payload builds to Go 1.27.5 and the released Agent dependency graph, including go-jose/v4 4.1.9 and WinHTTP 1.0.2; removed go-jose/v3.
 - Updated the Mythic container to Go 1.27.5 and golang.org/x/net 0.65.0 to address reachable standard-library vulnerabilities and affected HTTP dependencies.
 
 ## 2.5.1 - 2026-10-12

@@ -1,9 +1,9 @@
 module github.com/MythicAgents/merlin/Payload_Type/agent
 
-go 1.27.2
+go 1.27.5
 
 require (
-	github.com/Ne0nd0g/merlin-agent/v2 v2.5.0
+	github.com/Ne0nd0g/merlin-agent/v2 v2.6.0
 	github.com/fatih/color v1.19.0
 )
 
@@ -13,11 +13,11 @@ require (
 	github.com/Ne0nd0g/go-clr v1.0.4 // indirect
 	github.com/Ne0nd0g/merlin-message v1.4.0 // indirect
 	github.com/Ne0nd0g/npipe v1.1.1 // indirect
-	github.com/Ne0nd0g/winhttp v1.0.1 // indirect
-	github.com/andybalholm/brotli v1.2.6 // indirect
+	github.com/Ne0nd0g/winhttp v1.0.2 // indirect
+	github.com/andybalholm/brotli v1.2.7 // indirect
 	github.com/armon/go-socks5 v0.0.0-20160902184237-e75332964ef5 // indirect
 	github.com/awgh/rawreader v0.0.0-20200626064944-56820a9c6da4 // indirect
-	github.com/go-jose/go-jose/v3 v3.0.5 // indirect
+	github.com/go-jose/go-jose/v4 v4.1.9 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/klauspost/compress v1.20.2 // indirect
 	github.com/mattn/go-colorable v0.1.15 // indirect
@@ -25,8 +25,8 @@ require (
 	github.com/quic-go/qpack v0.6.0 // indirect
 	github.com/quic-go/quic-go v0.63.0 // indirect
 	github.com/refraction-networking/utls v1.8.2 // indirect
-	golang.org/x/crypto v0.57.0 // indirect
-	golang.org/x/net v0.60.0 // indirect
-	golang.org/x/sys v0.48.0 // indirect
-	golang.org/x/text v0.42.0 // indirect
+	golang.org/x/crypto v0.61.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 )
