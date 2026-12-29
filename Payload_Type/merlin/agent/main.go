@@ -33,6 +33,7 @@ import (
 	// Merlin
 	"github.com/Ne0nd0g/merlin-agent/v2/agent"
 	"github.com/Ne0nd0g/merlin-agent/v2/clients"
+	nativeHTTP "github.com/Ne0nd0g/merlin-agent/v2/clients/http"
 	"github.com/Ne0nd0g/merlin-agent/v2/clients/mythic"
 	"github.com/Ne0nd0g/merlin-agent/v2/core"
 	"github.com/Ne0nd0g/merlin-agent/v2/run"
@@ -77,6 +78,9 @@ var payloadID = ""
 
 // profile is the Mythic C2 profile the Agent will use to communicate with the server
 var profile = ""
+
+// protocol selects Merlin's native HTTP transport for the merlin_native profile.
+var protocol = ""
 
 // proxy the address of HTTP proxy to send HTTP traffic through
 var proxy string
@@ -139,6 +143,20 @@ func main() {
 
 	var client clients.Client
 	switch profile {
+	case "merlin_native":
+		client, err = nativeHTTP.New(nativeHTTP.Config{
+			AgentID: a.ID(), Protocol: protocol, AuthPackage: auth,
+			URL: []string{url}, PSK: psk, UserAgent: useragent,
+			JA3: ja3, Parrot: parrot, Host: host, Headers: headers,
+			Proxy: proxy, Padding: padding, InsecureTLS: !verify,
+			Transformers: transforms, ClientType: httpClient,
+		})
+		if err != nil {
+			if core.Verbose {
+				color.Red(err.Error())
+			}
+			os.Exit(1)
+		}
 	case "http":
 		// Mythic HTTP C2 profile client configuration
 		clientConfig := mythic.Config{
