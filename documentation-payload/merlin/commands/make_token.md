@@ -7,7 +7,7 @@ hidden = false
 
 ## Summary
 
-Create a new [Type 9](https://docs.microsoft.com/en-us/windows-server/identity/securing-privileged-access/reference-tools-logon-types)
+Create a new [Type 9](https://learn.microsoft.com/en-us/windows-server/identity/securing-privileged-access/reference-tools-logon-types)
 logon session and Windows access token for the provided credentials.
 
 {{% notice warning %}}
@@ -57,7 +57,7 @@ View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en
 for an in-depth explanation.
 
 The `make_token` command is used to create a new Windows access token with the Windows [LogonUserW](https://docs.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-logonuserw) API call. 
-The token is created with a type `9 - NewCredentials` [logon type](https://docs.microsoft.com/en-us/windows-server/identity/securing-privileged-access/reference-tools-logon-types>). 
+The token is created with a type `9 - NewCredentials` [logon type](https://learn.microsoft.com/en-us/windows-server/identity/securing-privileged-access/reference-tools-logon-types).
 This is the equivalent of using `runas.exe /netonly`.
 
 {{% notice warning %}}
