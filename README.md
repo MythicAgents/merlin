@@ -16,6 +16,15 @@ The native profile accepts HTTP, HTTPS, HTTP/2, h2c, and HTTP/3. The payload
 builder validates the protocol against the callback URL and keeps the existing
 `http` profile available.
 
+The matching native C2 profile has live standalone-Agent validation on Linux
+ARM64 against Mythic 3.4.36 and v4.0.0rc10 using their respective SDK builds.
+Ten cases per backend cover each HTTP-family transport with both authentication
+modes and all ten transform chains across those cases. Ordinary `http` payload
+controls also pass. The full 100-combination matrix remains offline coverage.
+Native association payloads were built; live native execution used the released
+standalone Agent. Windows runtime, restart recovery and live file/SOCKS paths
+remain unverified; peer-to-peer delegates are outside this integration.
+
 Merlin documentation can be found at <https://merlin-c2.readthedocs.io/en/latest/index.html>
 
 Mythic documentation can be found at <https://docs.mythic-c2.net/>

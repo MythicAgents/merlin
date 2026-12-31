@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Added
 
+- Document the native C2 standalone-Agent live validation coverage and retained limitations.
 - Add `merlin_native` payload builds using Merlin's native HTTP, HTTPS, HTTP/2, h2c, and HTTP/3 clients and the selected native authentication and transforms.
 
 ### Fixed
