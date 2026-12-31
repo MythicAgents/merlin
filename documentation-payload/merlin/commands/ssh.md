@@ -17,7 +17,7 @@ This command is insecure by design because it does not validate the remote host'
 - Version: 1
 - Author: @Ne0nd0g
 
-View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en/latest/server/menu/agents.html#ssh)
+View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en/latest/cli/menu/agents.html#ssh)
 for up-to-date information.
 
 ## Arguments

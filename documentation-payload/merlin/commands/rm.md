@@ -13,7 +13,7 @@ Use Golang native commands to delete or remove a file
 - Version: 1
 - Author: @Ne0nd0g
 
-View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en/latest/server/menu/agents.html#rm)
+View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en/latest/cli/menu/agents.html#rm)
 for up-to-date information.
 
 ### Arguments

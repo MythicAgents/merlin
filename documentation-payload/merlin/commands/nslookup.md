@@ -13,7 +13,7 @@ Use Golang native commands to lookup and resolve a hostname or IP address
 - Version: 1
 - Author: @Ne0nd0g
 
-View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en/latest/server/menu/agents.html#nslookup)
+View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en/latest/cli/menu/agents.html#nslookup)
 for up-to-date information.
 
 ### Arguments

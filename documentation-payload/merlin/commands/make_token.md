@@ -15,7 +15,7 @@ Type 9 - NewCredentials tokens only work for **NETWORK** authenticated activitie
 {{% /notice %}}
 
 {{% notice tip %}}
-View the [RunAs](https://127.0.0.1:7443/docs/agents/merlin/commands/runas/) command to execute programs on the local 
+View the [RunAs](../runas/) command to execute programs on the local
 host as a different user.
 {{% /notice %}}
 
@@ -53,7 +53,7 @@ make_token <DOMAIN\Username> <password>
 
 ## Detailed Summary
 
-View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en/latest/server/menu/agents.html#make)
+View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en/latest/cli/menu/agents.html#make)
 for an in-depth explanation.
 
 The `make_token` command is used to create a new Windows access token with the Windows [LogonUserW](https://docs.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-logonuserw) API call. 
@@ -69,6 +69,6 @@ Commands such as ``token whoami`` will show the username for the process and not
 {{% /notice %}}
 
 {{% notice tip %}}
-View the [RunAs](https://127.0.0.1:7443/docs/agents/merlin/commands/runas/) command to execute programs on the local
+View the [RunAs](../runas/) command to execute programs on the local
 host as a different user.
 {{% /notice %}}

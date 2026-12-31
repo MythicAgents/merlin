@@ -41,7 +41,7 @@ run <executable> <args>
 
 ## Detailed Summary
 
-View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en/latest/server/menu/agents.html#run) for
+View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en/latest/cli/menu/agents.html#run) for
 an in-depth explanation.
 
 The `run` command executes the provided process directly and DOES NOT use a shell like `cmd.exe` or `/bin/bash`.

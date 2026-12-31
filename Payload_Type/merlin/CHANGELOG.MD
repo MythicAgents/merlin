@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Documentation
+
+- Complete bundled native setup, diagnostics and validation guidance, preserve the ordinary HTTP path, and repair host-specific command-reference links.
+
 ### Changed
 
 - Updated the payload's Agent dependency to released v2.6.0, the advertised Agent version to 2.6.0, and the remote image reference to v2.6.0.

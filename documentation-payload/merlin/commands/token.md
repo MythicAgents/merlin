@@ -28,9 +28,9 @@ See the [Detailed Summary](#detailed-summary) section for additional information
 
 There are several alias commands that facilitate interacting directly with a specific method
 
-* [make_token](https://127.0.0.1:7443/docs/agents/merlin/commands/make_token/)
-* [rev2self](https://127.0.0.1:7443/docs/agents/merlin/commands/rev2self/)
-* [steal_token](https://127.0.0.1:7443/docs/agents/merlin/commands/steal_token/)
+* [make_token](../make_token/)
+* [rev2self](../rev2self/)
+* [steal_token](../steal_token/)
 
 ## Methods
 
@@ -56,7 +56,7 @@ Usage:
 The `rev2self` method leverages the [RevertToSelf](https://docs.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-reverttoself)
 Windows API function and releases, or drops, any access token that have been created or stolen.
 
-See the [rev2self](https://127.0.0.1:7443/docs/agents/merlin/commands/rev2self/) command alias
+See the [rev2self](../rev2self/) command alias
 
 Usage:
 
@@ -132,7 +132,7 @@ token -method <method> [-args <arguments>]
 
 The _Make Token_ parameter group is used to explicitly create a Windows Access Token and apply it to the agent
 
-Additionally, there is the [make_token](https://127.0.0.1:7443/docs/agents/merlin/commands/make_token/) command that can be called directly
+Additionally, there is the [make_token](../make_token/) command that can be called directly
 
 #### Arguments
 
@@ -158,7 +158,7 @@ token -user <DOMAIN\Username> -pass <password>
 
 The _Steal Token_ parameter group is used to copy a Windows Access Token from a target process and apply it to the agent
 
-Additionally, there is the [steal_token](https://127.0.0.1:7443/docs/agents/merlin/commands/steal_token/) command that can be called directly
+Additionally, there is the [steal_token](../steal_token/) command that can be called directly
 
 #### Arguments
 
@@ -231,5 +231,5 @@ token [-target-pid <Process ID>]
 
 ## Detailed Summary
 
-Visit Merlin's documentation at https://merlin-c2.readthedocs.io/en/latest/server/menu/agents.html#token for the most
+Visit Merlin's documentation at https://merlin-c2.readthedocs.io/en/latest/cli/menu/agents.html#token for the most
 up-to-date information.

@@ -29,6 +29,14 @@ Merlin documentation can be found at <https://merlin-c2.readthedocs.io/en/latest
 
 Mythic documentation can be found at <https://docs.mythic-c2.net/>
 
+## Documentation
+
+See the [bundled integration guide](documentation-payload/merlin/native.md) for
+version-specific native setup, UTC deadlines, diagnostics and coverage limits.
+The existing [command reference](documentation-payload/merlin/commands) is included
+in Mythic documentation. Native installation remains unpublished development work;
+the ordinary HTTP getting-started instructions below do not install the native C2.
+
 ## Getting Started
 
 To get started:
@@ -48,7 +56,7 @@ sudo make
 sudo ./mythic-cli install github https://github.com/MythicC2Profiles/http
 sudo ./mythic-cli install github https://github.com/MythicAgents/merlin
 sudo ./mythic-cli start
-sudo cat .env | grep MYTHIC_ADMIN_PASSWORD
+# Retrieve your login credentials privately; do not print .env into shared logs.
 ```
 
 Use the following commands to run the Merlin container from the command line without using Docker:
@@ -59,7 +67,7 @@ Use the following commands to run the Merlin container from the command line wit
 cd merlin/Payload_Type/merlin/container
 export MYTHIC_SERVER_HOST="127.0.0.1"
 export RABBITMQ_HOST="127.0.0.1"
-export RABBITMQ_PASSWORD="K5SHkn1fk2pcT0YkQxTTMgO5gFwjiQ"
+# Supply RABBITMQ_PASSWORD through your private environment; do not put it in shell history.
 export DEBUG_LEVEL=debug
 go run main.go
 ```

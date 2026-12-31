@@ -55,7 +55,7 @@ runas <DOMAIN\Username> <password> <executable> [<arguments>]
 
 ## Detailed Summary
 
-View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en/latest/server/menu/agents.html#runas)
+View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en/latest/cli/menu/agents.html#runas)
 for an in-depth explanation.
 
 The `runas` command will run a program as another user. This is done using the [CreateProcessWithLogonW](https://docs.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createprocesswithlogonw) Windows API call.
