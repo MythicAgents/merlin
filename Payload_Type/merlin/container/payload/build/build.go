@@ -48,32 +48,26 @@ func Build(ctx context.Context, msg structs.PayloadBuildMessage) (response struc
 	response.UpdatedCommandList = &msg.CommandList
 
 	if debugInfo {
-		fmt.Printf("[DEBUG] Build(): Input Payload Build Message: %+v\n", msg)
-		fmt.Printf("[DEBUG] Build(): Input Build Parameters: %+v\n", msg.BuildParameters)
-		for key, param := range msg.Parameters {
-			fmt.Printf("\tKey: %s, Param: %+v (%T)\n", key, param, param)
-		}
-		fmt.Printf("[DEBUG] Build(): Input C2 Profiles: %d\n", len(msg.C2Profiles))
-		for i, profile := range msg.C2Profiles {
-			fmt.Printf("\tKey: %d, Param: %T\n", i, profile)
-			for key, param := range profile.Parameters {
-				fmt.Printf("\t\tKey: %s, Param: %+v (%T)\n", key, param, param)
-			}
-		}
+		fmt.Printf("[DEBUG] Build(): C2 profile count: %d\n", len(msg.C2Profiles))
 	}
 
 	// Validate C2 Profile
 	if len(msg.C2Profiles) != 1 {
-		err := fmt.Errorf("%s: expected one C2Profile but received %d: %+v", pkg, len(msg.C2Profiles), msg.C2Profiles)
+		err := fmt.Errorf("%s: expected one C2Profile but received %d", pkg, len(msg.C2Profiles))
 		response.BuildStdErr = err.Error()
 		logging.LogError(err, "returning with error")
+		return
+	}
+	nativeProfile := msg.C2Profiles[0].Name == "merlin_native"
+	if !nativeProfile && msg.C2Profiles[0].Name != "http" {
+		response.BuildStdErr = "unsupported C2 profile"
 		return
 	}
 
 	// AESPSK key provides a value of map[string]interface{}
 	// Has keys: dec_key, enc_key, value (e.g., aes256_hmac)
 	crypto, ok := msg.C2Profiles[0].Parameters["AESPSK"]
-	if !ok {
+	if !ok && !nativeProfile {
 		err := fmt.Errorf("%s: the 'AESPSK' key was not found in the C2Profiles' parameters map", pkg)
 		response.BuildStdErr = err.Error()
 		logging.LogError(err, "returning with error")
@@ -81,7 +75,10 @@ func Build(ctx context.Context, msg structs.PayloadBuildMessage) (response struc
 	}
 
 	// Encryption Type
-	encType := crypto.(map[string]interface{})["value"].(string)
+	encType := ""
+	if !nativeProfile {
+		encType = crypto.(map[string]interface{})["value"].(string)
+	}
 
 	// Encryption Key
 	var psk interface{}
@@ -166,6 +163,14 @@ func Build(ctx context.Context, msg structs.PayloadBuildMessage) (response struc
 		response.BuildStdErr = err.Error()
 		logging.LogError(err, "returning with error")
 		return
+	}
+	var nativeProtocol, nativePSK, nativeTransforms, nativeAuth string
+	if nativeProfile {
+		nativeProtocol, nativePSK, nativeTransforms, nativeAuth, err = nativeParameters(msg.C2Profiles[0].Parameters)
+		if err != nil {
+			response.BuildStdErr = err.Error()
+			return
+		}
 	}
 
 	proxyHost, ok := msg.C2Profiles[0].Parameters["proxy_host"]
@@ -271,6 +276,10 @@ func Build(ctx context.Context, msg structs.PayloadBuildMessage) (response struc
 		logging.LogError(err, "returning with error")
 		return
 	}
+	if nativeProfile && nativeProtocol != "http" && nativeProtocol != "https" && httpClient != "go" {
+		response.BuildStdErr = "native HTTP/2 and HTTP/3 require the Go HTTP client"
+		return
+	}
 
 	// Golang LDFLAGS https://pkg.go.dev/cmd/link
 	ldflags := "-s -w"
@@ -278,18 +287,22 @@ func Build(ctx context.Context, msg structs.PayloadBuildMessage) (response struc
 	ldflags += fmt.Sprintf(" -X \"main.profile=%s\"", msg.C2Profiles[0].Name)
 	ldflags += fmt.Sprintf(" -X \"main.httpClient=%s\"", httpClient)
 	ldflags += fmt.Sprintf(" -X \"main.url=%s:%d/%s\"", host, int(port), post)
-	switch encType {
-	case "aes256_hmac":
-		ldflags += fmt.Sprintf(" -X \"main.psk=%s\"", psk)
-		ldflags += " -X \"main.transforms=mythic,aes\""
-	case "none":
-		ldflags += " -X \"main.transforms=mythic\""
+	if nativeProfile {
+		ldflags += fmt.Sprintf(" -X \"main.protocol=%s\" -X \"main.auth=%s\" -X \"main.psk=%s\" -X \"main.transforms=%s\"", nativeProtocol, nativeAuth, nativePSK, nativeTransforms)
+	} else {
+		switch encType {
+		case "aes256_hmac":
+			ldflags += fmt.Sprintf(" -X \"main.psk=%s\"", psk)
+			ldflags += " -X \"main.transforms=mythic,aes\""
+		case "none":
+			ldflags += " -X \"main.transforms=mythic\""
+		}
 	}
 
 	var customHeaders string
 	for header, data := range headers {
 		switch strings.ToLower(header) {
-		case host:
+		case "host":
 			ldflags += fmt.Sprintf(" -X \"main.host=%s\"", data)
 		case "user-agent":
 			ldflags += fmt.Sprintf(" -X \"main.useragent=%s\"", data)
@@ -320,16 +333,11 @@ func Build(ctx context.Context, msg structs.PayloadBuildMessage) (response struc
 	ldflags += " -buildid="
 
 	// Determine build tags
-	tags := "-tags=mythic"
-	// The "go" HTTP client is always included, so there is no tag to add for it
-	if strings.ToLower(httpClient) == "winhttp" {
-		tags += ",winhttp"
-	}
+	tags := nativeBuildTags(nativeProfile, nativeProtocol, httpClient, mode)
 
 	// Setup Go command
 	goArgs := []string{"build", "-o", "merlin.bin"}
 	if mode == "shared" || mode == "raw" {
-		tags += ",shared"
 		// https://man7.org/linux/man-pages/man1/gcc.1.html
 		// ldflags += " -linkmode external -extldflags=-static -extldflags=-shared"
 		goArgs = append(goArgs, []string{"-buildmode=c-shared", "-ldflags", ldflags, tags, "."}...)
@@ -344,7 +352,7 @@ func Build(ctx context.Context, msg structs.PayloadBuildMessage) (response struc
 	}
 
 	if debugInfo {
-		fmt.Printf("[DEBUG]Build(): command: %s %s\n", bin, goArgs)
+		fmt.Printf("[DEBUG]Build(): command: %s %s\n", bin, safeBuildArgs(goArgs))
 	}
 
 	// Tell Mythic we're done with configuration
@@ -353,7 +361,7 @@ func Build(ctx context.Context, msg structs.PayloadBuildMessage) (response struc
 		mythicrpc.MythicRPCPayloadUpdateBuildStepMessage{
 			PayloadUUID: msg.PayloadUUID,
 			StepName:    "Configuring",
-			StepStdout:  fmt.Sprintf("Successfully configured\n%s", goArgs),
+			StepStdout:  fmt.Sprintf("Successfully configured\n%s", safeBuildArgs(goArgs)),
 			StepStderr:  "",
 			StepSuccess: true,
 		},
@@ -454,8 +462,8 @@ func Build(ctx context.Context, msg structs.PayloadBuildMessage) (response struc
 	cmd := exec.Command(bin, goArgs...)
 	cmd.Dir = filepath.Join("/", "Mythic", "agent")
 	stdOut, err := cmd.CombinedOutput()
-	response.BuildStdOut = fmt.Sprintf("%s\nBuild: %s", string(stdOut), bin)
-	for _, v = range goArgs {
+	response.BuildStdOut = fmt.Sprintf("%s\nBuild: %s", redactBuildOutput(string(stdOut), nativePSK), bin)
+	for _, v = range safeBuildArgs(goArgs) {
 		response.BuildStdOut += fmt.Sprintf(" %s", v)
 	}
 	response.BuildStdOut += "\n\n"
@@ -469,7 +477,7 @@ func Build(ctx context.Context, msg structs.PayloadBuildMessage) (response struc
 			mythicrpc.MythicRPCPayloadUpdateBuildStepMessage{
 				PayloadUUID: msg.PayloadUUID,
 				StepName:    "Compiling",
-				StepStdout:  string(stdOut),
+				StepStdout:  redactBuildOutput(string(stdOut), nativePSK),
 				StepStderr:  err.Error(),
 				StepSuccess: false,
 			},
@@ -481,7 +489,7 @@ func Build(ctx context.Context, msg structs.PayloadBuildMessage) (response struc
 		mythicrpc.MythicRPCPayloadUpdateBuildStepMessage{
 			PayloadUUID: msg.PayloadUUID,
 			StepName:    "Compiling",
-			StepStdout:  fmt.Sprintf("STDOUT: %s\nCommand: %s", stdOut, goArgs),
+			StepStdout:  fmt.Sprintf("STDOUT: %s\nCommand: %s", redactBuildOutput(string(stdOut), nativePSK), safeBuildArgs(goArgs)),
 			StepStderr:  fmt.Sprintf("%s", err),
 			StepSuccess: true,
 		},
@@ -497,7 +505,7 @@ func Build(ctx context.Context, msg structs.PayloadBuildMessage) (response struc
 			mythicrpc.MythicRPCPayloadUpdateBuildStepMessage{
 				PayloadUUID: msg.PayloadUUID,
 				StepName:    "Returning",
-				StepStdout:  string(stdOut),
+				StepStdout:  redactBuildOutput(string(stdOut), nativePSK),
 				StepStderr:  err.Error(),
 				StepSuccess: false,
 			},
@@ -515,6 +523,26 @@ func Build(ctx context.Context, msg structs.PayloadBuildMessage) (response struc
 	response.BuildMetadata = buildMetadata(msg.SelectedOS, arch, mode)
 
 	return
+}
+
+func nativeBuildTags(nativeProfile bool, protocol, httpClient, mode string) string {
+	tags := "-tags=mythic"
+	if nativeProfile {
+		switch protocol {
+		case "h2", "h2c":
+			tags += ",http2"
+		case "http3":
+			tags += ",http3"
+		}
+	}
+	// The "go" HTTP client is always included, so there is no tag to add for it.
+	if strings.ToLower(httpClient) == "winhttp" {
+		tags += ",winhttp"
+	}
+	if mode == "shared" || mode == "raw" {
+		tags += ",shared"
+	}
+	return tags
 }
 
 // updateBuildStep reports the progress of one build step to Mythic. An update that fails or that Mythic refuses is logged
@@ -604,7 +632,7 @@ func NewPayload() (structs.PayloadType, error) {
 		Wrapper:                false,
 		SupportsDynamicLoading: false,
 		Description:            "A port of Merlin from https://www.github.com/Ne0nd0g/merlin to Mythic",
-		SupportedC2Profiles:    []string{"http"},
+		SupportedC2Profiles:    []string{"http", "merlin_native"},
 		MythicEncryptsData:     true,
 	}
 

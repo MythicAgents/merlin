@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Added
+
+- Document the native C2 standalone-Agent live validation coverage and retained limitations.
+- Add `merlin_native` payload builds using Merlin's native HTTP, HTTPS, HTTP/2, h2c, and HTTP/3 clients and selected authentication and transforms.
+
 ### Changed
 
 - Updated payload builds and the advertised Agent version to released Merlin Agent v2.6.0.
@@ -19,6 +24,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - The v4 release candidate waives the Windows `execute-assembly` live-check criterion. On the tested Windows Server 2022 VM, the task returned no output and Microsoft Defender reported a removal action against the Merlin process and `WerFault.exe`. The same Agent path ended early without Mythic using input from both the v4 and 3.x containers. Other Windows hosts have not been verified.
 
 ### Fixed
+
+- Include the released Agent's HTTP/2 or HTTP/3 transport in native H2, h2c and HTTP/3 payload builds.
 
 - Report an error when Mythic refuses or fails to return a file for a command. The Agent was tasked with an empty file instead.
 - Keep building when Mythic does not answer a build step update. The container crashed instead.

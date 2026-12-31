@@ -7,7 +7,23 @@
 Cross-platform post-exploitation HTTP Command &amp; Control agent written in golang
 
 This repository is a port of the Merlin agent from <https://github.com/Ne0nd0g/merlin> to run on the Mythic framework.
-This implementation uses Mythic's [Default HTTP](https://docs.mythic-c2.net/c2-profiles/http) Command and Control profile
+This implementation supports Mythic's [Default HTTP](https://docs.mythic-c2.net/c2-profiles/http) Command and Control profile
+and the `merlin_native` C2 profile for Merlin's native HTTP transports. The native
+profile is provided by the separate Merlin C2 repository and must be installed
+before creating a `merlin_native` payload. Configure a native listener with its
+payload UUID, PSK, authentication method, transforms, and matching HTTP protocol.
+The native profile accepts HTTP, HTTPS, HTTP/2, h2c, and HTTP/3. The payload
+builder validates the protocol against the callback URL and keeps the existing
+`http` profile available.
+
+The matching native C2 profile has live standalone-Agent validation on Linux
+ARM64 against Mythic 3.4.36 and v4.0.0rc10 using their respective SDK builds.
+Ten cases per backend cover each HTTP-family transport with both authentication
+modes and all ten transform chains across those cases. Ordinary `http` payload
+controls also pass. The full 100-combination matrix remains offline coverage.
+Native association payloads were built; live native execution used the released
+standalone Agent. Windows runtime, restart recovery and live file/SOCKS paths
+remain unverified; peer-to-peer delegates are outside this integration.
 
 Merlin documentation can be found at <https://merlin-c2.readthedocs.io/en/latest/index.html>
 
