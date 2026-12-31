@@ -12,16 +12,16 @@ hidden = false
 - Author: @Ne0nd0g
 
 Interact with the agent's virtual memory and read/write a target function's bytes
-- Use the [Path](#patch) parameter group to read and then overwrite the target function's memory
+- Use the [Patch](#patch) parameter group to read and then overwrite the target function's memory
 - Use the [Read](#read) parameter group to read target function's memory
 - Use the [Write](#write) parameter group to overwrite target function's memory with provided bytes
-- The [Default](#default) parameter group can be used to interact with ANY method
+- The Default parameter group can be used to interact with ANY method
 
 Uses direct syscalls for `NtReadVirtualMemory`, `NtProtectVirtualMemory`, & `ZwWriteVirtualMemory` implemented
 using [BananaPhone](https://github.com/C-Sto/BananaPhone)
 
 * [Methods](#methods)
-* [Parameter Groups](#parameter-groups)
+* [Arguments](#arguments)
 
 See the [Detailed Summary](#detailed-summary) section for additional information
 
@@ -79,5 +79,5 @@ procedure/function.
 
 ## Detailed Summary
 
-Visit Merlin's documentation at https://merlin-c2.readthedocs.io/en/latest/server/menu/agents.html#memory for the most
+Visit Merlin's documentation at https://merlin-c2.readthedocs.io/en/latest/cli/menu/agents.html#memory for the most
 up-to-date information.

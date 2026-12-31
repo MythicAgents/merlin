@@ -5,7 +5,7 @@ weight = 100
 hidden = false
 +++
 
-![Merlin Banner Logo](/agents/merlin/merlin-horizontal.png?width=1000px)
+![Merlin Banner Logo](../../merlin-horizontal.png?width=1000px)
 
 ## Summary
 

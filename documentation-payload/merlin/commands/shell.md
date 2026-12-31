@@ -37,7 +37,7 @@ shell <arguments>
 
 ## Detailed Summary
 
-View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en/latest/server/menu/agents.html#shell)
+View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en/latest/cli/menu/agents.html#shell)
 for an in-depth explanation.
 
 The `shell` command uses the host operating systems' default shell. On Windows that is typically `cmd.exe`, on Linux it 

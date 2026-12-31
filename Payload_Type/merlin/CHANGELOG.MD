@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Documentation
+
+- Complete bundled native setup, diagnostics and validation guidance, preserve the ordinary HTTP path, and repair host-specific command-reference links.
+
 ### Added
 
 - Document the native C2 standalone-Agent live validation coverage and retained limitations.

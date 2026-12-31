@@ -4,25 +4,30 @@ chapter = false
 weight = 5
 +++
 
-![Merlin Banner Logo](/agents/merlin/merlin-horizontal.png?width=1000px)
+![Merlin Banner Logo](merlin-horizontal.png?width=1000px)
 
 ## Summary
 
 Merlin is a cross-platform post-exploitation Command & Control agent written in golang.
-Payloads may use the `http` C2 profile or `merlin_native`. The latter uses
-Merlin's native HTTP, HTTPS, HTTP/2, h2c, or HTTP/3 client with native
-authentication and transforms. Configure the corresponding listener in the
-Merlin C2 container with the payload UUID, PSK, protocol, and transform chain
-before starting the payload.
+## Choose the agent path
 
-The matching native C2 profile has live standalone-Agent validation on Linux
-ARM64 against Mythic 3.4.36 and v4.0.0rc10 using their respective SDK builds.
-Ten cases per backend cover each HTTP-family transport with both authentication
-modes and all ten transform chains across those cases. Ordinary `http` payload
-controls also pass. The full 100-combination matrix remains offline coverage.
-Native association payloads were built; live native execution used the released
-standalone Agent. Windows runtime, restart recovery and live file/SOCKS paths
-remain unverified; peer-to-peer delegates are outside this integration.
+| Path | What runs | Listener |
+| --- | --- | --- |
+| Ordinary Mythic HTTP | A Mythic-built Merlin payload using Mythic messages | Separate `http` C2 profile, with its `AESPSK` settings |
+| Native standalone | A released Merlin Agent using its native protocol | `merlin_native`, with matching native PSK/authentication/transforms |
+| Mythic-built native | A payload built with `merlin_native`, whose wrapper selects the native Merlin client | The same native C2 profile |
+
+The native integration is an **unpublished development candidate**. The native
+C2 service performs authentication and translation to Mythic; it does not need
+the ordinary HTTP service, a Translation Container, or a Merlin Server/CLI.
+The Merlin payload type still supplies command definitions and a payload record
+whose UUID associates initially unknown standalone agents with Mythic.
+
+See [native setup and validation](native/) and the
+[command reference](commands/). If the native C2 package is installed, its
+complete listener guide is available under
+**C2 Profiles → Merlin native HTTP profile**. Ordinary HTTP-only installations
+do not contain that optional profile page.
 
 Merlin's main source code repository can be found at <https://github.com/Ne0nd0g/merlin> while the Mythic adaptation
 is located at <https://github.com/MythicAgents/merlin>.

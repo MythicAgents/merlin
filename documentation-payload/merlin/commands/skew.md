@@ -33,5 +33,5 @@ None
 
 ## Detailed Summary
 
-View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en/latest/server/menu/agents.html#skew)
+View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en/latest/cli/menu/agents.html#skew)
 for an in-depth explanation.

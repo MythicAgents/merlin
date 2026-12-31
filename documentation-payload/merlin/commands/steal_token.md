@@ -37,7 +37,7 @@ make_token <Process ID>
 
 ## Detailed Summary
 
-View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en/latest/server/menu/agents.html#steal)
+View the Merlin documentation website [here](https://merlin-c2.readthedocs.io/en/latest/cli/menu/agents.html#steal)
 for an in-depth explanation.
 
 The `steal_token` command obtains a handle to a remote process' access token, duplicates it through the

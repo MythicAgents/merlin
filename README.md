@@ -53,6 +53,14 @@ against the Merlin process and `WerFault.exe`. The same Agent path ended early w
 input from both the v4 and 3.x containers. Registration, payload builds, check-in, shell, file transfer, SOCKS,
 and the service wrapper offer passed. This does not establish that `execute-assembly` works on other Windows hosts.
 
+## Documentation
+
+See the [bundled integration guide](documentation-payload/merlin/native.md) for
+version-specific native setup, UTC deadlines, diagnostics and coverage limits.
+The existing [command reference](documentation-payload/merlin/commands) is included
+in Mythic documentation. Native installation remains unpublished development work;
+the ordinary HTTP getting-started instructions below do not install the native C2.
+
 ## Getting Started
 
 To get started:
@@ -72,7 +80,7 @@ sudo make
 sudo ./mythic-cli install github https://github.com/MythicC2Profiles/http Mythic-v4.0.0
 sudo ./mythic-cli install github https://github.com/MythicAgents/merlin Mythic-v4.0.0
 sudo ./mythic-cli start
-sudo cat .env | grep MYTHIC_ADMIN_PASSWORD
+# Retrieve your login credentials privately; do not print .env into shared logs.
 ```
 
 There is no prebuilt image for Mythic v4 yet, so Mythic builds the container during the install. If Merlin was installed on
@@ -90,7 +98,7 @@ Use the following commands to run the Merlin container from the command line wit
 cd merlin/Payload_Type/merlin/container
 export MYTHIC_SERVER_HOST="127.0.0.1"
 export RABBITMQ_HOST="127.0.0.1"
-export RABBITMQ_PASSWORD="K5SHkn1fk2pcT0YkQxTTMgO5gFwjiQ"
+# Supply RABBITMQ_PASSWORD through your private environment; do not put it in shell history.
 export DEBUG_LEVEL=debug
 go run main.go
 ```
