@@ -12,13 +12,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- Use `merlin_c2` for the native C2 profile and include it in the capability catalog.
+
 - Updated the payload's Agent dependency to released v2.6.0, the advertised Agent version to 2.6.0, and the remote image reference to v2.6.0.
 - Build native Merlin payloads with released Agent v2.6.0 and advertise Agent 2.6.0.
 
 ### Added
 
 - Document the native C2 standalone-Agent live validation coverage and retained limitations.
-- Add `merlin_native` payload builds using Merlin's native HTTP, HTTPS, HTTP/2, h2c, and HTTP/3 clients and the selected native authentication and transforms.
+- Add `merlin_c2` payload builds using Merlin's native HTTP, HTTPS, HTTP/2, h2c, and HTTP/3 clients and the selected native authentication and transforms.
 
 ### Fixed
 

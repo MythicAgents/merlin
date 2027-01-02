@@ -14,8 +14,8 @@ Merlin is a cross-platform post-exploitation Command & Control agent written in 
 | Path | What runs | Listener |
 | --- | --- | --- |
 | Ordinary Mythic HTTP | A Mythic-built Merlin payload using Mythic messages | Separate `http` C2 profile, with its `AESPSK` settings |
-| Native standalone | A released Merlin Agent using its native protocol | `merlin_native`, with matching native PSK/authentication/transforms |
-| Mythic-built native | A payload built with `merlin_native`, whose wrapper selects the native Merlin client | The same native C2 profile |
+| Native standalone | A released Merlin Agent using its native protocol | `merlin_c2`, with matching native PSK/authentication/transforms |
+| Mythic-built native | A payload built with `merlin_c2`, whose wrapper selects the native Merlin client | The same native C2 profile |
 
 The native integration is an **unpublished development candidate**. The native
 C2 service performs authentication and translation to Mythic; it does not need

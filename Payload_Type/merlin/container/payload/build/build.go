@@ -54,7 +54,7 @@ func Build(msg structs.PayloadBuildMessage) (response structs.PayloadBuildRespon
 		logging.LogError(err, "returning with error")
 		return
 	}
-	nativeProfile := msg.C2Profiles[0].Name == "merlin_native"
+	nativeProfile := msg.C2Profiles[0].Name == "merlin_c2"
 	if !nativeProfile && msg.C2Profiles[0].Name != "http" {
 		response.BuildStdErr = "unsupported C2 profile"
 		return
@@ -576,7 +576,7 @@ func nativeParameters(p map[string]interface{}) (protocol, psk, transforms, auth
 	get := func(name string) (string, error) {
 		v, ok := p[name].(string)
 		if !ok || v == "" {
-			return "", fmt.Errorf("merlin_native requires %s", name)
+			return "", fmt.Errorf("merlin_c2 requires %s", name)
 		}
 		if strings.ContainsAny(v, "\"\\\r\n\x00") {
 			return "", fmt.Errorf("invalid %s", name)
@@ -707,7 +707,7 @@ func NewPayload() (structs.PayloadType, error) {
 		CanBeWrappedByTheFollowingPayloadTypes: []string{"service_wrapper", "scarecrow_wrapper"},
 		SupportsDynamicLoading:                 false,
 		Description:                            "A port of Merlin from https://www.github.com/Ne0nd0g/merlin to Mythic",
-		SupportedC2Profiles:                    []string{"http", "merlin_native"},
+		SupportedC2Profiles:                    []string{"http", "merlin_c2"},
 		MythicEncryptsData:                     true,
 	}
 

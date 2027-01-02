@@ -79,7 +79,7 @@ var payloadID = ""
 // profile is the Mythic C2 profile the Agent will use to communicate with the server
 var profile = ""
 
-// protocol selects Merlin's native HTTP transport for the merlin_native profile.
+// protocol selects Merlin's native HTTP transport for the merlin_c2 profile.
 var protocol = ""
 
 // proxy the address of HTTP proxy to send HTTP traffic through
@@ -143,7 +143,7 @@ func main() {
 
 	var client clients.Client
 	switch profile {
-	case "merlin_native":
+	case "merlin_c2":
 		client, err = nativeHTTP.New(nativeHTTP.Config{
 			AgentID: a.ID(), Protocol: protocol, AuthPackage: auth,
 			URL: []string{url}, PSK: psk, UserAgent: useragent,

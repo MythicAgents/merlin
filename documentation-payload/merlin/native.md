@@ -3,6 +3,9 @@ title: Native setup and validation
 weight: 10
 ---
 
+Select the `merlin_c2` profile for native traffic. The `merlin` service remains
+the payload builder; `http` remains the ordinary Mythic HTTP option.
+
 ## Match the Mythic version
 
 Native C2 and payload-type builds must use matching SDKs: `v1.6.4` for the
