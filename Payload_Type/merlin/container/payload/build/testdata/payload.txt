@@ -1,4 +1,4 @@
-merlin [Windows Linux macOS freebsd openbsd solaris] [http merlin_native]
+merlin [Windows Linux macOS freebsd openbsd solaris] [http merlin_c2]
 option verbose Boolean required=false default=false choices=0
 option debug Boolean required=false default=false choices=0
 option arch ChooseOne required=false default=amd64 choices=6

@@ -69,7 +69,7 @@ func TestNativeProfileIsAdvertised(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(strings.Join(p.SupportedC2Profiles, ","), "merlin_native") {
+	if !strings.Contains(strings.Join(p.SupportedC2Profiles, ","), "merlin_c2") {
 		t.Fatal("native profile missing")
 	}
 }

@@ -16,7 +16,7 @@ func nativeParameters(p map[string]interface{}) (protocol, psk, transforms, auth
 	get := func(name string) (string, error) {
 		v, ok := p[name].(string)
 		if !ok || v == "" {
-			return "", fmt.Errorf("merlin_native requires %s", name)
+			return "", fmt.Errorf("merlin_c2 requires %s", name)
 		}
 		if strings.ContainsAny(v, "\"\\\r\n\x00") {
 			return "", fmt.Errorf("invalid %s", name)

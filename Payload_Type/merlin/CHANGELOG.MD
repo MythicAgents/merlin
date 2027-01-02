@@ -13,9 +13,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Added
 
 - Document the native C2 standalone-Agent live validation coverage and retained limitations.
-- Add `merlin_native` payload builds using Merlin's native HTTP, HTTPS, HTTP/2, h2c, and HTTP/3 clients and selected authentication and transforms.
+- Add `merlin_c2` payload builds using Merlin's native HTTP, HTTPS, HTTP/2, h2c, and HTTP/3 clients and selected authentication and transforms.
 
 ### Changed
+
+- Use `merlin_c2` for the native C2 profile and include it in the capability catalog.
 
 - Updated payload builds and the advertised Agent version to released Merlin Agent v2.6.0.
 - **Requires Mythic v4.** Upgraded github.com/MythicMeta/MythicContainer v1.6.4 => v1.7.0-rc5. Mythic 3.x refuses this version of the container, and Mythic v4 refuses earlier ones.

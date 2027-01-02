@@ -8,9 +8,9 @@ Cross-platform post-exploitation HTTP Command &amp; Control agent written in gol
 
 This repository is a port of the Merlin agent from <https://github.com/Ne0nd0g/merlin> to run on the Mythic framework.
 This implementation supports Mythic's [Default HTTP](https://docs.mythic-c2.net/c2-profiles/http) Command and Control profile
-and the `merlin_native` C2 profile for Merlin's native HTTP transports. The native
+and the `merlin_c2` C2 profile for Merlin's native HTTP transports. The native
 profile is provided by the separate Merlin C2 repository and must be installed
-before creating a `merlin_native` payload. Configure a native listener with its
+before creating a `merlin_c2` payload. Configure a native listener with its
 payload UUID, PSK, authentication method, transforms, and matching HTTP protocol.
 The native profile accepts HTTP, HTTPS, HTTP/2, h2c, and HTTP/3. The payload
 builder validates the protocol against the callback URL and keeps the existing
