@@ -85,6 +85,10 @@ func nativeParameters(p map[string]interface{}) (protocol, psk, transforms, auth
 			}
 		case map[string]interface{}:
 			for k, raw := range v {
+				if name == "headers" && strings.EqualFold(strings.TrimSpace(k), "X-Mythic-Payload-UUID") {
+					err = fmt.Errorf("X-Mythic-Payload-UUID is reserved for Mythic's build identity")
+					return
+				}
 				str, ok := raw.(string)
 				if !ok || strings.ContainsAny(k+str, "\"\\\r\n\x00") {
 					err = fmt.Errorf("invalid %s", name)

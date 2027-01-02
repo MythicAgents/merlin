@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- Send each native Mythic build's payload identity automatically and reject custom-header collisions, allowing listeners to start without a standalone UUID override.
+
 - Include the released Agent's HTTP/2 or HTTP/3 transport in native H2, h2c and HTTP/3 payload builds.
 
 - Report an error when Mythic refuses or fails to return a file for a command. The Agent was tasked with an empty file instead.

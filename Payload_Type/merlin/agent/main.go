@@ -29,6 +29,7 @@ import (
 
 	// 3rd Party
 	"github.com/fatih/color"
+	"github.com/google/uuid"
 
 	// Merlin
 	"github.com/Ne0nd0g/merlin-agent/v2/agent"
@@ -144,10 +145,17 @@ func main() {
 	var client clients.Client
 	switch profile {
 	case "merlin_c2":
+		nativeHeaders, headerErr := nativePayloadHeaders(headers, payloadID)
+		if headerErr != nil {
+			if core.Verbose {
+				color.Red(headerErr.Error())
+			}
+			os.Exit(1)
+		}
 		client, err = nativeHTTP.New(nativeHTTP.Config{
 			AgentID: a.ID(), Protocol: protocol, AuthPackage: auth,
 			URL: []string{url}, PSK: psk, UserAgent: useragent,
-			JA3: ja3, Parrot: parrot, Host: host, Headers: headers,
+			JA3: ja3, Parrot: parrot, Host: host, Headers: nativeHeaders,
 			Proxy: proxy, Padding: padding, InsecureTLS: !verify,
 			Transformers: transforms, ClientType: httpClient,
 		})
@@ -206,4 +214,24 @@ func main() {
 
 	// Start the agent
 	run.Run(a, client)
+}
+
+// nativePayloadHeaders adds routing metadata without changing Merlin's native
+// message body. The payload identity comes from Mythic's build, never a user header.
+func nativePayloadHeaders(custom, payload string) (string, error) {
+	id, err := uuid.Parse(payload)
+	if err != nil || id == uuid.Nil {
+		return "", fmt.Errorf("merlin_c2 requires the payload identity supplied by Mythic's build")
+	}
+	const name = "X-Mythic-Payload-UUID"
+	for _, line := range strings.Split(custom, "\n") {
+		key, _, _ := strings.Cut(line, ":")
+		if strings.EqualFold(strings.TrimSpace(key), name) {
+			return "", fmt.Errorf("%s is reserved for Mythic's build identity", name)
+		}
+	}
+	if custom != "" && !strings.HasSuffix(custom, "\n") {
+		custom += "\n"
+	}
+	return custom + name + ": " + id.String(), nil
 }

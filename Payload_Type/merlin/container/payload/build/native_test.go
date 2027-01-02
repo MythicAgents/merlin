@@ -11,7 +11,7 @@ import (
 func TestNativeBuildTagsSelectAgentTransport(t *testing.T) {
 	for _, tc := range []struct {
 		name, protocol, client, mode, transport, source string
-		native bool
+		native                                          bool
 	}{
 		{"h2", "h2", "go", "default", "http2", "http2.go", true},
 		{"h2c", "h2c", "go", "default", "http2", "http2.go", true},
@@ -107,5 +107,14 @@ func TestNativeAddressAndEncodingValidation(t *testing.T) {
 	p["transforms"] = "jwe,hex-byte"
 	if _, _, _, _, err := nativeParameters(p); err == nil {
 		t.Fatal("accepted transform chain without gob-base terminator")
+	}
+}
+
+func TestNativeReservedPayloadIdentity(t *testing.T) {
+	for _, name := range []string{"X-Mythic-Payload-UUID", "x-mythic-payload-uuid", " X-Mythic-Payload-UUID "} {
+		p := map[string]interface{}{"protocol": "http", "native_psk": "test-only-key", "transforms": "jwe,gob-base", "authenticator": "opaque", "callback_host": "http://example.test", "callback_port": float64(8080), "headers": map[string]interface{}{name: "7baa04d5-fc99-4e6c-94d3-de3505790b0c"}}
+		if _, _, _, _, err := nativeParameters(p); err == nil {
+			t.Fatal("reserved build identity accepted as a custom header")
+		}
 	}
 }
