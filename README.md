@@ -10,20 +10,24 @@ This repository is a port of the Merlin agent from <https://github.com/Ne0nd0g/m
 This implementation supports Mythic's [Default HTTP](https://docs.mythic-c2.net/c2-profiles/http) Command and Control profile
 and the `merlin_c2` C2 profile for Merlin's native HTTP transports. The native
 profile is provided by the separate Merlin C2 repository and must be installed
-before creating a `merlin_c2` payload. Configure a native listener with its
-payload UUID, PSK, authentication method, transforms, and matching HTTP protocol.
+before creating a `merlin_c2` payload. Configure and start a native listener
+with its PSK, authentication method, transforms and matching HTTP protocol, then
+build and execute the Mythic artifact. Each build supplies its own payload
+association automatically. The listener's optional `payload_uuid` is an explicit
+fallback only for released standalone agents.
 The native profile accepts HTTP, HTTPS, HTTP/2, h2c, and HTTP/3. The payload
 builder validates the protocol against the callback URL and keeps the existing
 `http` profile available.
 
-The matching native C2 profile has live standalone-Agent validation on Linux
+The native workflow has actual Mythic-generated artifact validation on Linux
 ARM64 against Mythic 3.4.36 and v4.0.0rc10 using their respective SDK builds.
-Ten cases per backend cover each HTTP-family transport with both authentication
-modes and all ten transform chains across those cases. Ordinary `http` payload
-controls also pass. The full 100-combination matrix remains offline coverage.
-Native association payloads were built; live native execution used the released
-standalone Agent. Windows runtime, restart recovery and live file/SOCKS paths
-remain unverified; peer-to-peer delegates are outside this integration.
+Ten declared cases per backend cover all five transports, both authentication
+modes and all ten transform chains across the cases, with ordinary HTTP controls.
+Additional checks cover two payloads on one listener, simultaneous different-chain
+listeners, and standalone association success/rejection. The full 100-combination
+matrix remains offline coverage. Earlier standalone reports remain historical.
+Windows native runtime, restart continuity and live native file/SOCKS paths remain
+unverified; P2P delegates are outside scope. See the bundled guide for exact limits.
 
 Merlin documentation can be found at <https://merlin-c2.readthedocs.io/en/latest/index.html>
 

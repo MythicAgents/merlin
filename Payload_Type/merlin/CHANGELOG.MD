@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- Send each native Mythic build's payload identity automatically and reject custom-header collisions, allowing listeners to start without a standalone UUID override.
+
 - Include the released Agent's HTTP/2 or HTTP/3 transport in native H2, h2c and HTTP/3 payload builds.
 - Compile the payload's `parrot` build option into the Agent; Mythic offered the option but the build ignored it. If a JA3 string is also provided, the Agent uses the JA3 string. The build refuses a parrot when the callback host is not `https://`, because that payload could never check in.
 - Point the `parrot` command's help page at the parrot section of the Merlin documentation.
